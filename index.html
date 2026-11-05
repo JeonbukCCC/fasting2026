@@ -199,6 +199,21 @@
           <textarea name="healthNote" rows="2" maxlength="200"></textarea></label>
       </div>
 
+      <div class="card">
+        <h2><span class="num">4</span>선택특강 시간 참석</h2>
+        <p class="note" style="margin-top:0">특강 인원을 미리 준비하려고 여쭤봐요. 특강 신청은 따로 받습니다.</p>
+        <span class="sub">28일(월) 16:00에 수련회장에 있나요?</span>
+        <div class="choices inline">
+          <label class="choice"><input type="radio" name="at1" value="예" required><span class="t">예</span></label>
+          <label class="choice"><input type="radio" name="at1" value="아니오"><span class="t">아니오</span></label>
+        </div>
+        <span class="sub">29일(화) 16:00에 수련회장에 있나요?</span>
+        <div class="choices inline">
+          <label class="choice"><input type="radio" name="at2" value="예" required><span class="t">예</span></label>
+          <label class="choice"><input type="radio" name="at2" value="아니오"><span class="t">아니오</span></label>
+        </div>
+      </div>
+
       <p class="note" id="lectureHint"></p>
       <button class="btn" type="submit" id="submitBtn">수련회 등록하기</button>
       <p class="note">이름과 연락처를 입력하면 이미 등록했는지 바로 알려 드려요. 같은 이름과 연락처로 다시 제출하면 새로 등록되지 않고 내용만 수정됩니다.</p>
@@ -277,6 +292,7 @@
       </div>
     </div>
     <div class="dist-grid" id="distGrid"></div>
+    <div class="card" style="margin-top:14px"><h2>선택특강 예상 인원 <span class="pill">16시에 수련회장에 있음</span></h2><div id="presentBars"></div></div>
     <div class="card" style="margin-top:14px"><h2>캠퍼스별</h2><div id="campusBars"></div></div>
     <div class="card hidden" id="lectureStatCard"><h2>선택특강 신청 <span class="pill" id="lectureDone"></span></h2><div id="lectureBars"></div></div>
   </section>
@@ -471,6 +487,7 @@ function validateReg(d) {
   if (!/^010-\d{4}-\d{4}$/.test(d.phone || '')) return '연락처를 010-1234-5678 형식으로 입력해 주세요.';
   if (!d.gender) return '성별을 선택해 주세요.';
   if (!d.role) return '순장 여부를 선택해 주세요.';
+  if (!d.at1 || !d.at2) return '28일·29일 16시에 수련회장에 있는지 선택해 주세요.';
   return '';
 }
 
@@ -607,6 +624,7 @@ $('#checkForm').addEventListener('submit', async e => {
         <dt>소속</dt><dd>${esc(x.district)} · ${esc(x.campus)}</dd>
         ${lec}
         <dt>회비</dt><dd>${esc(x.paid)}</dd>
+        ${x.at1 || x.at2 ? `<dt>16시 특강 시간</dt><dd>28일 ${esc(x.at1 || '-')} · 29일 ${esc(x.at2 || '-')}</dd>` : ''}
         <dt>등록일</dt><dd>${esc(x.registeredAt)}</dd>
       </dl></div>`;
     }).join('');
@@ -629,6 +647,10 @@ async function loadStats() {
       return `<div class="dist" style="background:${DIST_COLOR[d]}"><div class="l">${d}지구</div><div class="n">${x.total}<small>명</small></div>
         <div class="r">순장 ${x.leader} · 순원 ${x.member}</div></div>`;
     }).join('');
+    const p = s.present || { day1: 0, day2: 0, unknown: 0 };
+    $('#presentBars').innerHTML = [['12월 28일(월) 16:00', p.day1], ['12월 29일(화) 16:00', p.day2]].map(([t, n]) =>
+      `<div class="bar-row"><span>${t}</span><span class="tabular">${n}명</span><div class="bar"><i style="width:${s.total ? n / s.total * 100 : 0}%;background:var(--brand)"></i></div></div>`).join('') +
+      (p.unknown ? `<p class="note">아직 답하지 않은 등록자 ${p.unknown}명</p>` : '');
     const campusRows = DISTRICTS.flatMap(d => Object.entries(s.districts[d].campuses).map(([c, n]) => ({ d, c, n })))
       .sort((a, b) => b.n - a.n);
     const max = Math.max(1, ...campusRows.map(r => r.n));
