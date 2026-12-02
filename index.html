@@ -242,7 +242,8 @@
       <div class="notice">
         ⚠️ <b>선택특강은 한 번 신청하면 바꿀 수 없어요.</b><br>
         혼선을 막기 위해 변경을 받지 않습니다. 강의 설명을 꼼꼼히 읽고, 연강·단강과 날짜별 강의를 <b>신중하게</b> 골라 주세요.
-        꼭 바꿔야 할 사정이 생기면 지구 간사님께 문의해 주세요.
+        꼭 바꿔야 할 사정이 생기면 지구 간사님께 문의해 주세요.<br>
+        📅 <b>28일이나 29일 중 하루만 참석</b>하면 <b>단강</b>을 고르고 참석하는 날만 신청하면 돼요.
       </div>
       <div class="card">
         <h2><span class="num">1</span>본인 확인</h2>
@@ -257,7 +258,7 @@
         <h2><span class="num">2</span>선택특강 <small class="note" id="lectureTime"></small></h2>
         <div class="choices inline">
           <label class="choice"><input type="radio" name="mode" value="연강" required><span><span class="t">연강</span><br><span class="s">이틀 동안 같은 강의</span></span></label>
-          <label class="choice"><input type="radio" name="mode" value="단강"><span><span class="t">단강</span><br><span class="s">날마다 다른 강의</span></span></label>
+          <label class="choice"><input type="radio" name="mode" value="단강"><span><span class="t">단강</span><br><span class="s">날마다 다른 강의 · 하루만 들어도 돼요</span></span></label>
         </div>
         <div id="modeBoth" class="hidden">
           <div class="sub">연강 특강</div>
@@ -320,6 +321,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 let config = null;
 let openTimer = null; // 선택특강 오픈 시각에 맞춰 설정을 다시 불러오는 타이머
 let whoRole = '';     // 선택특강 본인 확인에서 찾은 순장 여부 ('순장만' 강의 표시에 사용)
+let whoAt = { lectureDay1: '', lectureDay2: '' }; // 본인 확인에서 찾은 28일·29일 16시 참석 여부 ('아니오'면 그날 강의를 막음)
+let fixedPick = {};   // 단강을 하루만 신청했던 사람이 다른 날을 추가할 때, 이미 고른 날의 강의 (바꿀 수 없음)
 
 /* ---------- API ---------- */
 // Apps Script 요청이 가끔 응답 없이 멈춰서, 정해진 시간이 지나면 끊고 다시 시도한다.
@@ -423,28 +426,52 @@ async function loadConfig() {
   renderLectures();
 }
 
-function lectureChoice(name, l) {
+// absent: 그날 16시에 없다고 등록함 / fixed: 이미 신청해서 바꿀 수 없는 날의 강의명
+function lectureChoice(name, l, absent, fixed) {
   const full = l.remaining === 0;
+  const own = fixed && fixed === l.title;
   // 본인 확인 전에는 고를 수 있게 두고(서버에서 다시 확인), 순장이 아닌 것이 확인되면 막는다
   const blocked = l.leaderOnly && whoRole && whoRole !== '순장';
-  const off = full || blocked;
-  const seat = blocked ? '<span class="seat low">순장 전용</span>' : l.capacity === null ? '' :
+  const off = own ? false : (fixed || absent || full || blocked);
+  const seat = own ? '<span class="seat">신청함</span>' : absent ? '<span class="seat low">불참일</span>' :
+    blocked ? '<span class="seat low">순장 전용</span>' : l.capacity === null ? '' :
     `<span class="seat ${l.remaining <= 5 ? 'low' : ''}">${full ? '마감' : '잔여 ' + l.remaining}</span>`;
-  return `<label class="choice ${off ? 'full' : ''}"><input type="radio" name="${name}" value="${esc(l.title)}" ${off ? 'disabled' : ''}>
+  return `<label class="choice ${off ? 'full' : ''}"><input type="radio" name="${name}" value="${esc(l.title)}" ${off ? 'disabled' : ''} ${own ? 'checked' : ''}>
     <span><span class="t">${esc(l.title)}</span>${l.leaderOnly ? '<span class="tag">순장만</span>' : ''}${l.speaker ? `<br><span class="s">${esc(l.speaker)}</span>` : ''}${l.desc ? `<span class="d">${esc(l.desc)}</span>` : ''}</span>${seat}</label>`;
 }
 
-function renderLectures(mine = {}) {
+// 단강에서 그날은 강의를 듣지 않는 경우 (그날 수련회장에 없을 때)
+function skipChoice(name, absent, fixed) {
+  const day = name === 'lectureDay1' ? '28일' : '29일';
+  const off = !!fixed;
+  return `<label class="choice ${off ? 'full' : ''}"><input type="radio" name="${name}" value="" ${off ? 'disabled' : ''} ${absent && !fixed ? 'checked' : ''}>
+    <span><span class="t">이 날은 신청 안 함</span><br><span class="s">${day} 16시에 수련회장에 없어요</span></span></label>`;
+}
+
+function renderLectures() {
+  const absentOf = { lectureDay1: whoAt.lectureDay1 === '아니오', lectureDay2: whoAt.lectureDay2 === '아니오' };
+  absentOf.lectureBoth = absentOf.lectureDay1 || absentOf.lectureDay2;
   const groups = [['lectureBoth', '연강', '#bothChoices'], ['lectureDay1', '1일차', '#day1Choices'], ['lectureDay2', '2일차', '#day2Choices']];
   groups.forEach(([name, type, sel]) => {
-    const prev = mine[name] || $(`#lectureForm input[name="${name}"]:checked`)?.value;
-    $(sel).innerHTML = config.lectures[type].map(l => {
-      // 본인이 이미 가진 자리는 정원이 차도 선택 가능
-      const own = mine[name] === l.title;
-      return lectureChoice(name, own ? { ...l, remaining: l.remaining === 0 ? 1 : l.remaining } : l);
-    }).join('') || '<p class="note">준비 중입니다.</p>';
-    if (prev) { const el = $(`#lectureForm input[name="${name}"][value="${CSS.escape(prev)}"]`); if (el && !el.disabled) el.checked = true; }
+    const prev = $(`#lectureForm input[name="${name}"]:checked`)?.value;
+    const absent = absentOf[name], fixed = fixedPick[name] || '';
+    let html = config.lectures[type].map(l => lectureChoice(name, l, absent, fixed)).join('');
+    if (name !== 'lectureBoth') html += skipChoice(name, absent, fixed);
+    $(sel).innerHTML = html || '<p class="note">준비 중입니다.</p>';
+    if (prev !== undefined && !fixed && !absent) {
+      const el = $(`#lectureForm input[name="${name}"][value="${CSS.escape(prev)}"]`); if (el && !el.disabled) el.checked = true;
+    }
   });
+  // 하루라도 불참이거나, 단강으로 하루만 신청해 둔 사람은 연강을 고를 수 없다
+  const bothOff = absentOf.lectureBoth || !!(fixedPick.lectureDay1 || fixedPick.lectureDay2);
+  const bothRadio = $('#lectureForm input[name="mode"][value="연강"]');
+  bothRadio.disabled = bothOff;
+  bothRadio.closest('.choice').classList.toggle('full', bothOff);
+  if (bothOff && bothRadio.checked) { bothRadio.checked = false; $('#modeBoth').classList.add('hidden'); }
+  if (fixedPick.lectureDay1 || fixedPick.lectureDay2) {
+    $('#lectureForm input[name="mode"][value="단강"]').checked = true;
+    $('#modeBoth').classList.add('hidden'); $('#modeSingle').classList.remove('hidden');
+  }
 }
 
 /* ---------- 수련회 등록 ---------- */
@@ -551,7 +578,14 @@ let whoTimer = null;
 async function checkWho() {
   const name = lform.elements['name'].value.trim(), phone = lform.elements['phone'].value.trim();
   const box = $('#whoBox');
-  if (whoRole) { whoRole = ''; renderLectures(); } // 다른 사람으로 바뀌면 순장 전용 표시를 풀어 둔다
+  // 다른 사람으로 바뀌면 순장 전용·불참일·이미 신청한 날 표시를 풀어 둔다
+  if (whoRole || whoAt.lectureDay1 || whoAt.lectureDay2 || fixedPick.lectureDay1 || fixedPick.lectureDay2) {
+    // 앞 사람 때문에 자동으로 체크된 칸(이미 신청한 날, 불참일의 '신청 안 함')은 다음 사람에게 넘기지 않는다
+    if (fixedPick.lectureDay1 || fixedPick.lectureDay2 || whoAt.lectureDay1 === '아니오' || whoAt.lectureDay2 === '아니오') {
+      lform.querySelectorAll('input[name="lectureBoth"], input[name="lectureDay1"], input[name="lectureDay2"]').forEach(el => { el.checked = false; });
+    }
+    whoRole = ''; whoAt = { lectureDay1: '', lectureDay2: '' }; fixedPick = {}; renderLectures();
+  }
   setLectureLocked(false);
   if (!name || !/^010-\d{4}-\d{4}$/.test(phone)) { box.innerHTML = ''; return; }
   const key = name + phone;
@@ -573,20 +607,39 @@ async function checkWho() {
     }
     const x = r.records[0];
     whoRole = x.role || '';
+    whoAt = { lectureDay1: x.at1 || '', lectureDay2: x.at2 || '' };
+    const absentNote = [x.at1 === '아니오' ? '28일' : '', x.at2 === '아니오' ? '29일' : ''].filter(Boolean).join('·');
+    const absentText = absentNote ? `<br>${absentNote} 16시에는 수련회장에 없다고 등록해서 그날 강의는 고를 수 없어요. (참석이 바뀌었다면 '수련회 등록' 탭에서 고쳐 주세요)` : '';
     if (x.mode) {
+      // 단강으로 하루만 신청했고, 비어 있는 날에 참석한다면 그날만 추가 신청할 수 있다
+      const canAdd1 = x.mode === '단강' && !x.lectureDay1 && x.at1 !== '아니오';
+      const canAdd2 = x.mode === '단강' && !x.lectureDay2 && x.at2 !== '아니오';
+      if (canAdd1 || canAdd2) {
+        fixedPick = { lectureDay1: x.lectureDay1 || '', lectureDay2: x.lectureDay2 || '' };
+        box.innerHTML = `<div class="who ok">지금 신청: <b>${esc(lectureSummary(x))}</b><br>
+          ${canAdd1 ? '28일' : '29일'} 강의를 추가로 신청할 수 있어요. 이미 신청한 강의는 바꿀 수 없어요.</div>`;
+        renderLectures();
+        return;
+      }
       // 이미 신청한 사람은 바꿀 수 없으므로 신청 내용만 보여 주고 선택 칸은 숨긴다
       box.innerHTML = `<div class="who ok">이미 선택특강을 신청했어요 (${esc(x.district)} · ${esc(x.campus)})<br><b>${esc(lectureSummary(x))}</b><br>
         신청한 강의는 바꿀 수 없어요. 꼭 바꿔야 하면 지구 간사님께 문의해 주세요.</div>`;
       setLectureLocked(true);
       return;
     }
-    box.innerHTML = `<div class="who ok">등록 확인: ${esc(x.district)} · ${esc(x.campus)}</div>`;
+    if (x.at1 === '아니오' && x.at2 === '아니오') {
+      box.innerHTML = `<div class="who no">28일·29일 16시 모두 수련회장에 없다고 등록하셨어요. 선택특강을 들을 수 있는 날이 없어요.<br>참석이 바뀌었다면 '수련회 등록' 탭에서 등록 내용을 고친 뒤 신청해 주세요.</div>`;
+      setLectureLocked(true);
+      return;
+    }
+    box.innerHTML = `<div class="who ok">등록 확인: ${esc(x.district)} · ${esc(x.campus)}${absentText}</div>`;
     renderLectures();
   } catch { clearTimeout(slow); box.innerHTML = ''; }
 }
 
 function lectureSummary(x) {
-  return x.mode === '연강' ? `연강 · ${x.lectureBoth}` : `${config.settings.day1Label} ${x.lectureDay1} / ${config.settings.day2Label} ${x.lectureDay2}`;
+  if (x.mode === '연강') return `연강 · ${x.lectureBoth}`;
+  return `${config.settings.day1Label} ${x.lectureDay1 || '신청 안 함'} / ${config.settings.day2Label} ${x.lectureDay2 || '신청 안 함'}`;
 }
 
 function setLectureLocked(on) {
@@ -604,12 +657,19 @@ lform.addEventListener('submit', async e => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData(lform));
   Object.keys(d).forEach(k => d[k] = String(d[k]).trim());
+  // 이미 신청해 둔 날(바꿀 수 없음)은 비활성 칸이라 FormData 에 안 들어오므로 채워서 보낸다
+  if (d.mode === '단강') {
+    if (fixedPick.lectureDay1) d.lectureDay1 = fixedPick.lectureDay1;
+    if (fixedPick.lectureDay2) d.lectureDay2 = fixedPick.lectureDay2;
+  }
   let err = '';
   if (!d.name) err = '이름을 입력해 주세요.';
   else if (!/^010-\d{4}-\d{4}$/.test(d.phone || '')) err = '연락처를 010-1234-5678 형식으로 입력해 주세요.';
   else if (!d.mode) err = '연강 또는 단강을 선택해 주세요.';
   else if (d.mode === '연강' && !d.lectureBoth) err = '연강 특강을 선택해 주세요.';
-  else if (d.mode === '단강' && (!d.lectureDay1 || !d.lectureDay2)) err = '날짜별 특강을 모두 선택해 주세요.';
+  // 단강: 날마다 강의를 고르거나 '이 날은 신청 안 함'을 골라야 한다 (실수로 하루를 빠뜨리지 않게)
+  else if (d.mode === '단강' && (d.lectureDay1 === undefined || d.lectureDay2 === undefined)) err = "날짜마다 강의를 고르거나, 참석하지 않는 날은 '이 날은 신청 안 함'을 골라 주세요.";
+  else if (d.mode === '단강' && !d.lectureDay1 && !d.lectureDay2) err = '적어도 하루는 강의를 선택해 주세요.';
   else if (d.mode === '단강' && d.lectureDay1 === d.lectureDay2) err = '같은 강의를 이틀 모두 고를 수 없어요. 2일차는 다른 강의를 선택해 주세요.';
   const box = $('#lectureMsg');
   if (err) { box.innerHTML = `<div class="msg err">${esc(err)}</div>`; return; }
@@ -655,8 +715,11 @@ $('#checkForm').addEventListener('submit', async e => {
     out.innerHTML = r.records.map(x => {
       let lec;
       if (x.mode === '연강') lec = `<dt>선택특강</dt><dd>연강 · ${withSpeaker('연강', x.lectureBoth)}</dd>` + locked.replace('%AT%', esc(x.lectureAt));
-      else if (x.mode === '단강') lec = `<dt>${esc(s.day1Label)}</dt><dd>단강 · ${withSpeaker('1일차', x.lectureDay1)}</dd>` +
-        `<dt>${esc(s.day2Label)}</dt><dd>단강 · ${withSpeaker('2일차', x.lectureDay2)}</dd>` + locked.replace('%AT%', esc(x.lectureAt));
+      else if (x.mode === '단강') {
+        const day = (type, title) => title ? `단강 · ${withSpeaker(type, title)}` : '<span class="note">신청 안 함</span>';
+        lec = `<dt>${esc(s.day1Label)}</dt><dd>${day('1일차', x.lectureDay1)}</dd>` +
+          `<dt>${esc(s.day2Label)}</dt><dd>${day('2일차', x.lectureDay2)}</dd>` + locked.replace('%AT%', esc(x.lectureAt));
+      }
       else {
         const when = s.lectureState === 'before' ? `${esc(kDate(s.lectureStart))}부터 신청 가능` :
           s.lectureState === 'open' ? `<a href="#lecture" data-goto="lecture">지금 신청하기</a>` : '신청 마감';
