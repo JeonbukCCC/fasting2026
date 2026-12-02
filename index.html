@@ -611,13 +611,12 @@ async function checkWho() {
     const absentNote = [x.at1 === '아니오' ? '28일' : '', x.at2 === '아니오' ? '29일' : ''].filter(Boolean).join('·');
     const absentText = absentNote ? `<br>${absentNote} 16시에는 수련회장에 없다고 등록해서 그날 강의는 고를 수 없어요. (참석이 바뀌었다면 '수련회 등록' 탭에서 고쳐 주세요)` : '';
     if (x.mode) {
-      // 단강으로 하루만 신청했고, 비어 있는 날에 참석한다면 그날만 추가 신청할 수 있다
-      const canAdd1 = x.mode === '단강' && !x.lectureDay1 && x.at1 !== '아니오';
-      const canAdd2 = x.mode === '단강' && !x.lectureDay2 && x.at2 !== '아니오';
-      if (canAdd1 || canAdd2) {
-        fixedPick = { lectureDay1: x.lectureDay1 || '', lectureDay2: x.lectureDay2 || '' };
+      // 단강으로 28일만 신청했고 29일에 참석한다면, 29일 강의만 추가 신청할 수 있다 (28일 추가는 받지 않음)
+      const canAdd2 = x.mode === '단강' && !!x.lectureDay1 && !x.lectureDay2 && x.at2 !== '아니오';
+      if (canAdd2) {
+        fixedPick = { lectureDay1: x.lectureDay1, lectureDay2: '' };
         box.innerHTML = `<div class="who ok">지금 신청: <b>${esc(lectureSummary(x))}</b><br>
-          ${canAdd1 ? '28일' : '29일'} 강의를 추가로 신청할 수 있어요. 이미 신청한 강의는 바꿀 수 없어요.</div>`;
+          29일 강의를 추가로 신청할 수 있어요. 이미 신청한 28일 강의는 바꿀 수 없어요.</div>`;
         renderLectures();
         return;
       }
