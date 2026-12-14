@@ -142,7 +142,7 @@
   .cardtabs button { min-width: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: var(--muted); padding: 9px 0; white-space: nowrap; border-radius: 9px; cursor: pointer; }
   .cardtabs button[aria-selected="true"] { background: #fff; color: var(--brand); box-shadow: 0 1px 4px rgba(58,43,140,.15); }
   .cardtabs button .today { display: block; font-size: 11px; color: var(--ok); }
-  #cardImg { display: block; width: 100%; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  #cardImg { display: block; width: 100%; height: auto; aspect-ratio: 1080 / 1527; background: #eef0fa; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
 </style>
 </head>
 <body>
@@ -230,7 +230,7 @@
     <h2>🙏 기도카드 <span class="en">PRAYER CARD</span></h2>
     <p class="note" style="margin-top:-6px">2026 CCC 금식수련회 전북CCC 요일별 기도카드예요. 그림을 누르면 크게 볼 수 있어요.</p>
     <div class="cardtabs" role="tablist" id="cardTabs"></div>
-    <a id="cardLink" href="#" target="_blank" rel="noopener"><img id="cardImg" alt="" loading="lazy"></a>
+    <a id="cardLink" href="#" target="_blank" rel="noopener"><img id="cardImg" alt="" width="1080" height="1527"></a>
   </section>
 
   <section class="card" id="place">
@@ -533,11 +533,33 @@ pf.addEventListener('submit', async e => {
 
 // 스크롤 위치에 맞춰 목차 칩 강조
 const chips = [...document.querySelectorAll('nav.toc a')];
+function setChip(a) {
+  chips.forEach(c => c.classList.toggle('on', c === a));
+  // scrollIntoView는 페이지 스크롤까지 건드려 이동이 중간에 멈추므로, 칩 줄만 옆으로 민다
+  const bar = a.parentElement, r = a.getBoundingClientRect(), br = bar.getBoundingClientRect();
+  bar.scrollTo({ left: bar.scrollLeft + (r.left - br.left) - (br.width - r.width) / 2, behavior: 'smooth' });
+}
+// 칩을 눌러 이동하는 동안에는 누른 칩을 그대로 둔다 (맨 아래 칸은 끝까지 못 올라가도 강조 유지)
+let chipLock = false, lockTimer;
+const unlock = () => { chipLock = false; };
+let chipTarget = null;
+chips.forEach(a => a.addEventListener('click', () => {
+  chipLock = true; setChip(a); chipTarget = document.querySelector(a.getAttribute('href'));
+  clearTimeout(lockTimer); lockTimer = setTimeout(unlock, 3000);
+}));
+addEventListener('scrollend', () => {
+  // 이동 중에 일정·특강 목록이 늦게 채워져 칸이 밀렸으면 한 번 더 맞춘다
+  const t = chipTarget; chipTarget = null;
+  if (t) {
+    const top = t.getBoundingClientRect().top, atBottom = scrollY >= document.documentElement.scrollHeight - innerHeight - 2;
+    if (Math.abs(top - 64) > 8 && !atBottom) { t.scrollIntoView({ behavior: 'smooth' }); return; }
+  }
+  clearTimeout(lockTimer); lockTimer = setTimeout(unlock, 200);
+});
 const io = new IntersectionObserver(es => es.forEach(e => {
-  if (!e.isIntersecting) return;
-  chips.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
-  const on = chips.find(a => a.classList.contains('on'));
-  if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+  if (!e.isIntersecting || chipLock) return;
+  const a = chips.find(c => c.getAttribute('href') === '#' + e.target.id);
+  if (a && !a.classList.contains('on')) setChip(a);
 }), { rootMargin: '-45% 0px -50% 0px' });
 document.querySelectorAll('main section[id]').forEach(s => io.observe(s));
 </script>
