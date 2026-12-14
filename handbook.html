@@ -401,7 +401,7 @@ function blocksHTML(blocks) {
     const kids = b.children ? blocksHTML(b.children) : '';
     switch (b.type) {
       case 'bulleted_list_item': case 'numbered_list_item': html += `<li>${richHTML(b.text)}${kids}</li>`; break;
-      case 'paragraph': if (plain(b.text)) html += `<p>${richHTML(b.text)}</p>`; html += kids; break;
+      case 'paragraph': if (plain(b.text) && !/^광고\s*준비\s*중\.?$/.test(plain(b.text))) html += `<p>${richHTML(b.text)}</p>`; html += kids; break;
       case 'heading_3': html += `<h4>${richHTML(b.text)}</h4>`; break;
       case 'to_do': html += `<p>${b.checked ? '☑' : '☐'} ${richHTML(b.text)}</p>${kids}`; break;
       case 'toggle': html += `<details><summary>${richHTML(b.text)}</summary>${kids}</details>`; break;
