@@ -100,6 +100,31 @@
   ul.list { margin: 0; padding-left: 20px; font-size: 15px; }
   ul.list li { margin-bottom: 6px; }
 
+  /* 중보기도함 */
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--brand-soft); padding: 4px; border-radius: 12px; margin-bottom: 14px; }
+  .seg label { position: relative; text-align: center; padding: 10px 4px; border-radius: 9px; font-weight: 800; font-size: 15px; color: var(--muted); cursor: pointer; }
+  .seg label small { display: block; font-size: 11px; font-weight: 600; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label:has(input:checked) { background: #fff; color: var(--brand); box-shadow: 0 1px 4px rgba(58,43,140,.15); }
+  .seg label:has(input:focus-visible) { outline: 2px solid var(--brand-2); }
+  .pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .pick label { position: relative; text-align: center; border: 1px solid var(--line); border-radius: 12px; padding: 11px 4px; font-weight: 700; cursor: pointer; }
+  .pick input { position: absolute; opacity: 0; pointer-events: none; }
+  .pick label:has(input:checked) { border-color: var(--brand-2); background: var(--brand-soft); color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand-2); }
+  .pick label:has(input:focus-visible) { outline: 2px solid var(--brand-2); }
+  .fl { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .fl small { font-weight: 400; color: var(--muted); }
+  #prayerForm input[type=text], #prayerForm select, #prayerForm textarea { display: block; width: 100%; font: inherit; font-size: 16px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); margin-bottom: 14px; }
+  #prayerForm textarea { resize: vertical; min-height: 120px; margin-bottom: 4px; }
+  #prayerForm :is(input, select, textarea):focus { outline: 2px solid var(--brand-2); outline-offset: 1px; }
+  .count { text-align: right; font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .send { display: block; width: 100%; border: 0; border-radius: 14px; padding: 15px; font: inherit; font-size: 17px; font-weight: 800; background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; cursor: pointer; box-shadow: 0 8px 20px rgba(58,43,140,.25); }
+  .send:disabled { opacity: .5; cursor: default; }
+  .msg { border-radius: 12px; padding: 12px 14px; font-size: 14px; margin-top: 12px; }
+  .msg.err { background: #fbece8; color: #7d2a1e; }
+  .msg.ok { background: var(--ok-soft); color: #1f5a3f; }
+
   footer { text-align: center; font-size: 13px; color: var(--muted); padding: 0 16px 32px; }
   footer .verse { font-family: var(--display); font-size: 18px; letter-spacing: .04em; color: var(--brand); margin-bottom: 4px; }
   @media (max-width: 480px) { .hero-band { margin-top: -64px; } }
@@ -120,6 +145,7 @@
 <nav class="toc" aria-label="목차">
   <div class="wrap">
     <a href="#ads">📢 광고</a>
+    <a href="#prayer">🙏 중보기도함</a>
     <a href="#schedule">일정</a>
     <a href="#place">장소</a>
     <a href="#lectures">선택특강</a>
@@ -135,6 +161,40 @@
     <h2>📢 오늘의 광고 <span class="en">NOTICE</span></h2>
     <p>수련회 중 바뀌는 소식과 광고는 여기에서 바로 확인하세요.</p>
     <a class="btn" id="adsBtn" href="#" target="_blank" rel="noopener">광고 보러 가기</a>
+  </section>
+
+  <section class="card" id="prayer">
+    <h2>🙏 중보기도함 <span class="en">PRAYER</span></h2>
+    <p class="note" style="margin-top:-6px">기도가 필요한 제목을 남겨 주세요. 핸드북에 공개되지 않고, 간사님들이 모아서 함께 기도합니다.</p>
+    <form id="prayerForm" novalidate>
+      <div class="seg" role="radiogroup" aria-label="익명 또는 실명">
+        <label><input type="radio" name="type" value="익명" checked>익명<small>지구 · 익명 이름</small></label>
+        <label><input type="radio" name="type" value="실명">실명<small>지구 · 캠퍼스 · 이름</small></label>
+      </div>
+
+      <span class="fl">지구</span>
+      <div class="pick" role="radiogroup" aria-label="지구">
+        <label><input type="radio" name="district" value="전주">전주</label>
+        <label><input type="radio" name="district" value="군산">군산</label>
+        <label><input type="radio" name="district" value="익산">익산</label>
+      </div>
+
+      <div id="realOnly" hidden>
+        <label class="fl" for="pCampus">캠퍼스</label>
+        <select id="pCampus" name="campus"><option value="">지구를 먼저 선택해 주세요</option></select>
+      </div>
+
+      <label class="fl" for="pName" id="pNameLabel">익명 이름 <small>예: 기도하는 양</small></label>
+      <input type="text" id="pName" name="name" maxlength="20" autocomplete="off">
+
+      <label class="fl" for="pText">기도제목</label>
+      <textarea id="pText" name="prayer" maxlength="1000" placeholder="함께 기도해 주었으면 하는 내용을 적어 주세요."></textarea>
+      <div class="count"><span id="pCount">0</span> / 1000</div>
+
+      <div class="hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+      <button class="send" type="submit" id="pSend">기도제목 보내기</button>
+      <div id="pMsg" role="status"></div>
+    </form>
   </section>
 
   <section class="card" id="schedule">
@@ -189,6 +249,9 @@
    일정·장소·선택특강은 등록 시스템(구글 시트)에서 자동으로 불러옵니다.
    ============================================================ */
 const ADS_URL = 'https://dune-guan-5d4.notion.site/43648ec0544e81679f2dee8527a93503';
+
+// 중보기도함 Apps Script 웹 앱 주소 (…/exec). 비워 두면 보내기 버튼이 '준비 중'으로 보입니다.
+const PRAYER_URL = 'https://script.google.com/macros/s/AKfycbyz8OcbPAJeCqDgepA6KcJ3Y3GRYu2vj2uA86Dj2WkA8TzFomCYts7KzMqCG-Fam7TX/exec';
 
 const HANDBOOK = {
   bring: [
@@ -292,6 +355,8 @@ async function load() {
         (l.desc ? `<p>${esc(l.desc)}</p>` : '') + '</div>').join('') + '</div></details>').join('') : EMPTY;
 
     $('#contactBody').innerHTML = `<p style="margin:0">${esc(s.contact || '각 지구/캠퍼스 간사님께 문의해 주세요.')}</p>`;
+    campuses = data.campuses || {};
+    fillCampus();
   } catch (e) {
     const msg = '<div class="empty">정보를 불러오지 못했어요. 잠시 후 새로고침해 주세요.</div>';
     $('#timeline').innerHTML = `<li>${msg}</li>`;
@@ -300,6 +365,66 @@ async function load() {
   }
 }
 load();
+
+/* ---------- 중보기도함 ---------- */
+let campuses = {};
+const pf = $('#prayerForm');
+const F = pf.elements; // F.name 은 폼 자체의 이름이라 칸은 F 로 찾는다
+const pType = () => F.type.value;
+const pDistrict = () => (pf.querySelector('input[name=district]:checked') || {}).value || '';
+function fillCampus() {
+  const list = campuses[pDistrict()] || [];
+  const cur = F.campus.value;
+  F.campus.innerHTML = list.length
+    ? '<option value="">캠퍼스를 선택해 주세요</option>' + list.map(c => `<option${c === cur ? ' selected' : ''}>${esc(c)}</option>`).join('')
+    : `<option value="">${pDistrict() ? '캠퍼스 목록을 불러오는 중…' : '지구를 먼저 선택해 주세요'}</option>`;
+}
+function syncType() {
+  const real = pType() === '실명';
+  $('#realOnly').hidden = !real;
+  $('#pNameLabel').innerHTML = real ? '이름' : '익명 이름 <small>예: 기도하는 양</small>';
+  F.name.autocomplete = real ? 'name' : 'off';
+}
+pf.addEventListener('change', e => {
+  if (e.target.name === 'type') syncType();
+  if (e.target.name === 'district') fillCampus();
+});
+F.prayer.addEventListener('input', () => { $('#pCount').textContent = F.prayer.value.length; });
+const pSend = $('#pSend');
+if (!PRAYER_URL) { pSend.disabled = true; pSend.textContent = '중보기도함 준비 중'; }
+const pMsg = (cls, t) => { $('#pMsg').innerHTML = `<div class="msg ${cls}">${esc(t)}</div>`; };
+
+pf.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!PRAYER_URL) return;
+  const real = pType() === '실명';
+  const body = {
+    type: pType(), district: pDistrict(), campus: real ? F.campus.value : '',
+    name: F.name.value.trim(), prayer: F.prayer.value.trim(), website: F.website.value,
+  };
+  if (!body.district) return pMsg('err', '지구를 선택해 주세요.');
+  if (real && !body.campus) return pMsg('err', '캠퍼스를 선택해 주세요.');
+  if (!body.name) return pMsg('err', real ? '이름을 적어 주세요.' : '익명 이름을 적어 주세요.');
+  if (body.prayer.length < 2) return pMsg('err', '기도제목을 적어 주세요.');
+
+  pSend.disabled = true; pSend.textContent = '보내는 중…'; $('#pMsg').innerHTML = '';
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 20000);
+  try {
+    // text/plain으로 보내야 Apps Script가 추가 확인 요청 없이 받는다
+    const res = await fetch(PRAYER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: ctrl.signal });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || '');
+    F.prayer.value = ''; $('#pCount').textContent = '0';
+    pMsg('ok', '기도제목이 잘 전달되었어요. 함께 기도하겠습니다. 🙏');
+  } catch (err) {
+    pMsg('err', err.name === 'AbortError'
+      ? '응답이 늦어요. 전달되었을 수도 있으니, 잠시 뒤에도 안 되면 지구 간사님께 알려 주세요.'
+      : (err.message || '보내지 못했어요. 잠시 후 다시 시도해 주세요.'));
+  } finally {
+    clearTimeout(t); pSend.disabled = false; pSend.textContent = '기도제목 보내기';
+  }
+});
 
 // 스크롤 위치에 맞춰 목차 칩 강조
 const chips = [...document.querySelectorAll('nav.toc a')];
