@@ -60,7 +60,6 @@
   #ads h2 .en { color: #c9d3ff; }
   #ads p { margin: 0 0 14px; font-size: 15px; opacity: .92; }
   .btn { display: block; text-align: center; text-decoration: none; border-radius: 14px; padding: 15px; font-size: 17px; font-weight: 800; background: #fff; color: var(--brand); box-shadow: 0 8px 20px rgba(20,14,70,.25); }
-  .btn.ghost { margin-top: 10px; padding: 12px; font-size: 15px; font-weight: 700; background: rgba(255,255,255,.14); color: #fff; box-shadow: none; border: 1px solid rgba(255,255,255,.35); }
   .btn.off { background: rgba(255,255,255,.2); color: #fff; box-shadow: none; pointer-events: none; }
 
   /* 일정 */
@@ -182,7 +181,6 @@
     <h2>📢 오늘의 광고 <span class="en">NOTICE</span></h2>
     <p>수련회 중 바뀌는 소식과 광고는 여기에서 바로 확인하세요.</p>
     <a class="btn" id="adsBtn" href="#" target="_blank" rel="noopener">광고 보러 가기</a>
-    <a class="btn ghost" id="notionBtn" href="#" target="_blank" rel="noopener">🧭 노션 핸드북 보기</a>
   </section>
 
   <section class="card" id="prayer">
@@ -280,8 +278,6 @@
    일정·장소·선택특강은 등록 시스템(구글 시트)에서 자동으로 불러옵니다.
    ============================================================ */
 const ADS_URL = 'https://dune-guan-5d4.notion.site/43648ec0544e81679f2dee8527a93503';
-// 노션 핸드북 메인 페이지 (웹 게시 주소). 비우면 버튼이 숨겨져요.
-const NOTION_URL = 'https://dune-guan-5d4.notion.site/2026-CCC-43648ec0544e81e5936bc630a010af17';
 
 // 중보기도함 Apps Script 웹 앱 주소 (…/exec). 비워 두면 보내기 버튼이 '준비 중'으로 보입니다.
 const PRAYER_URL = 'https://script.google.com/macros/s/AKfycbyz8OcbPAJeCqDgepA6KcJ3Y3GRYu2vj2uA86Dj2WkA8TzFomCYts7KzMqCG-Fam7TX/exec';
@@ -351,7 +347,6 @@ const list = arr => arr.length ? '<ul class="list">' + arr.map(x => `<li>${esc(x
 const adsBtn = $('#adsBtn');
 if (ADS_URL) adsBtn.href = ADS_URL;
 else { adsBtn.textContent = '광고 페이지 준비 중'; adsBtn.classList.add('off'); adsBtn.removeAttribute('href'); }
-if (NOTION_URL) $('#notionBtn').href = NOTION_URL; else $('#notionBtn').hidden = true;
 
 $('#bringBody').innerHTML = list(HANDBOOK.bring) +
   (HANDBOOK.bringLecture?.length ? '<h3 class="subh">📚 선택특강 준비물 <small>신청한 특강만</small></h3>' + list(HANDBOOK.bringLecture) : '') +
