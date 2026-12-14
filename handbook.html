@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 전북 CCC 금식수련회 핸드북</title>
+<meta name="description" content="NO WAY? GOD'S WAY! 길이 없는 곳에 길을 만드시는 하나님 · 2026 전북 CCC 금식수련회 핸드북">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
+<style>
+  /* 등록 페이지와 같은 포스터 팔레트 */
+  :root {
+    --ink: #1f1d3d; --muted: #5f6386; --line: #dcdcf0; --card: #fff;
+    --sky: #d6e8f8; --lavender: #e7e3f8; --dusk: #24263a;
+    --brand: #3a2b8c; --brand-2: #5a49c4; --brand-soft: #eceafb; --peri: #6f8ee8;
+    --sun: #fff4d6; --ok: #2f7d5a; --ok-soft: #e4f3ec;
+    --display: "Anton", Pretendard, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  body {
+    margin: 0; font-family: Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif; color: var(--ink); line-height: 1.6;
+    background: linear-gradient(180deg, var(--dusk) 0, var(--dusk) 420px, var(--lavender) 420px, var(--sky) 100%); min-height: 100vh;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: .07; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  a { color: var(--brand-2); }
+
+  header.hero { background: var(--dusk); }
+  .hero-art { position: relative; max-width: 720px; margin: 0 auto; }
+  .hero-art img { display: block; width: 100%; height: auto; aspect-ratio: 1314 / 1400; object-fit: cover; }
+  .hero-art::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 28%; background: linear-gradient(180deg, rgba(36,38,58,0), var(--dusk)); }
+  .hero-band { position: relative; z-index: 1; max-width: 720px; margin: -96px auto 0; padding: 0 16px 36px; text-align: center; color: #fff; }
+  .hero-band .eyebrow { font-family: var(--display); font-size: 15px; letter-spacing: .14em; color: #b9c6f5; }
+  .hero-band h1 { margin: 4px 0 6px; font-size: clamp(28px, 7.4vw, 44px); font-weight: 900; letter-spacing: -.02em; line-height: 1.15; }
+  .hero-band .meta { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; font-size: clamp(15px, 4vw, 19px); color: #e9ecff; }
+  .hero-band .meta span + span::before { content: "|"; margin-right: 12px; opacity: .5; }
+
+  /* 목차 칩: 화면 위에 붙어 다님 */
+  nav.toc { position: sticky; top: 0; z-index: 20; background: rgba(36,38,58,.94); backdrop-filter: blur(8px); }
+  nav.toc .wrap { display: flex; gap: 6px; overflow-x: auto; padding: 10px 16px; scrollbar-width: none; }
+  nav.toc .wrap::-webkit-scrollbar { display: none; }
+  nav.toc a { flex: none; text-decoration: none; color: #e9ecff; font-size: 14px; font-weight: 700; padding: 7px 13px; border-radius: 99px; background: rgba(255,255,255,.1); }
+  nav.toc a.on { background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; }
+
+  main { padding: 18px 16px 40px; }
+  section.card { background: var(--card); border-radius: 16px; padding: 20px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(58,43,140,.06); }
+  .card h2 { display: flex; align-items: baseline; gap: 8px; font-size: 19px; font-weight: 800; margin: 0 0 14px; color: var(--brand); }
+  .card h2 .en { font-family: var(--display); font-weight: 400; font-size: 14px; letter-spacing: .08em; color: var(--peri); }
+  .note { font-size: 13px; color: var(--muted); }
+  .empty { color: var(--muted); font-size: 14px; background: #f6f6fb; border-radius: 10px; padding: 12px 14px; }
+
+  /* 광고 */
+  #ads { background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; }
+  #ads h2 { color: #fff; }
+  #ads h2 .en { color: #c9d3ff; }
+  #ads p { margin: 0 0 14px; font-size: 15px; opacity: .92; }
+  .btn { display: block; text-align: center; text-decoration: none; border-radius: 14px; padding: 15px; font-size: 17px; font-weight: 800; background: #fff; color: var(--brand); box-shadow: 0 8px 20px rgba(20,14,70,.25); }
+  .btn.off { background: rgba(255,255,255,.2); color: #fff; box-shadow: none; pointer-events: none; }
+
+  /* 일정 */
+  .daytabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--brand-soft); padding: 4px; border-radius: 12px; margin-bottom: 12px; }
+  .daytabs button { border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: var(--muted); padding: 9px 4px; border-radius: 9px; cursor: pointer; }
+  .daytabs button[aria-selected="true"] { background: #fff; color: var(--brand); box-shadow: 0 1px 4px rgba(58,43,140,.15); }
+  .daytabs button .today { display: block; font-size: 11px; color: var(--ok); }
+  ol.timeline { list-style: none; margin: 0; padding: 0; }
+  ol.timeline li { display: grid; grid-template-columns: 54px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 15px; }
+  ol.timeline li b { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; }
+  ol.timeline li.hl, ol.timeline li.hl b { color: var(--brand); font-weight: 800; }
+  ol.timeline li.now { background: var(--ok-soft); border-radius: 10px; padding: 8px; margin: 2px -8px; border-bottom: 0; }
+  ol.timeline li.now span::after { content: "지금"; margin-left: 8px; font-size: 11px; font-weight: 800; color: #fff; background: var(--ok); padding: 1px 7px; border-radius: 99px; vertical-align: 2px; }
+
+  /* 장소 */
+  dl.info { display: grid; grid-template-columns: 64px 1fr; gap: 8px 12px; margin: 0 0 14px; font-size: 15px; }
+  dl.info dt { color: var(--muted); }
+  dl.info dd { margin: 0; font-weight: 600; }
+  .maps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .maps a { text-align: center; text-decoration: none; font-weight: 700; font-size: 14px; padding: 11px; border-radius: 12px; border: 1px solid var(--line); color: var(--ink); }
+
+  /* 선택특강 */
+  details.lgroup { border-top: 1px solid var(--line); }
+  details.lgroup:last-of-type { border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+  details.lgroup summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 13px 2px; font-size: 15px; font-weight: 800; color: var(--ink); }
+  details.lgroup summary::-webkit-details-marker { display: none; }
+  details.lgroup summary .cnt { font-size: 12px; font-weight: 700; color: var(--muted); }
+  details.lgroup summary::after { content: "펼치기 ▾"; margin-left: auto; font-size: 12px; font-weight: 700; color: var(--brand-2); }
+  details.lgroup[open] summary::after { content: "접기 ▴"; }
+  details.lgroup .body { padding-bottom: 6px; }
+  .lec { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
+  .lec .t { font-weight: 800; }
+  .lec .s { font-size: 13px; color: var(--muted); margin-left: 4px; }
+  .lec .tag { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 99px; background: var(--brand-soft); color: var(--brand); vertical-align: 1px; }
+  .lec p { margin: 4px 0 0; font-size: 14px; opacity: .85; }
+
+  /* 안내 목록 */
+  ul.list { margin: 0; padding-left: 20px; font-size: 15px; }
+  ul.list li { margin-bottom: 6px; }
+
+  footer { text-align: center; font-size: 13px; color: var(--muted); padding: 0 16px 32px; }
+  footer .verse { font-family: var(--display); font-size: 18px; letter-spacing: .04em; color: var(--brand); margin-bottom: 4px; }
+  @media (max-width: 480px) { .hero-band { margin-top: -64px; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-art">
+    <img src="hero.jpg" alt="NO WAY? GOD'S WAY! 길이 없는 곳에 길을 만드시는 하나님 (사 43:18-21)">
+  </div>
+  <div class="hero-band">
+    <div class="eyebrow">JEONBUK CCC · HANDBOOK</div>
+    <h1>2026 전북 CCC 금식수련회</h1>
+    <div class="meta" id="meta"><span>12월 28일(월) – 30일(수)</span><span>청정인성수련원</span></div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="목차">
+  <div class="wrap">
+    <a href="#ads">📢 광고</a>
+    <a href="#schedule">일정</a>
+    <a href="#place">장소</a>
+    <a href="#lectures">선택특강</a>
+    <a href="#bring">준비물</a>
+    <a href="#fasting">금식 안내</a>
+    <a href="#life">생활 안내</a>
+    <a href="#contact">문의</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section class="card" id="ads">
+    <h2>📢 오늘의 광고 <span class="en">NOTICE</span></h2>
+    <p>수련회 중 바뀌는 소식과 광고는 여기에서 바로 확인하세요.</p>
+    <a class="btn" id="adsBtn" href="#" target="_blank" rel="noopener">광고 보러 가기</a>
+  </section>
+
+  <section class="card" id="schedule">
+    <h2>일정 <span class="en">SCHEDULE</span></h2>
+    <div class="daytabs" role="tablist" id="dayTabs"></div>
+    <ol class="timeline" id="timeline"><li class="empty">일정을 불러오는 중…</li></ol>
+  </section>
+
+  <section class="card" id="place">
+    <h2>장소 <span class="en">PLACE</span></h2>
+    <dl class="info" id="placeInfo"></dl>
+    <div class="maps" id="maps"></div>
+  </section>
+
+  <section class="card" id="lectures">
+    <h2>선택특강 <span class="en">LECTURES</span></h2>
+    <p class="note" id="lectureTime" style="margin-top:-6px"></p>
+    <div id="lectureList"><div class="empty">특강 목록을 불러오는 중…</div></div>
+    <p class="note">내가 신청한 특강은 <a href="./">등록 페이지</a>의 '등록 확인' 탭에서 볼 수 있어요.</p>
+  </section>
+
+  <section class="card" id="bring">
+    <h2>준비물 <span class="en">CHECKLIST</span></h2>
+    <div id="bringBody"></div>
+  </section>
+
+  <section class="card" id="fasting">
+    <h2>금식 안내 <span class="en">FASTING</span></h2>
+    <div id="fastingBody"></div>
+  </section>
+
+  <section class="card" id="life">
+    <h2>생활 안내 <span class="en">GUIDE</span></h2>
+    <div id="lifeBody"></div>
+  </section>
+
+  <section class="card" id="contact">
+    <h2>문의 <span class="en">CONTACT</span></h2>
+    <div id="contactBody"></div>
+  </section>
+</main>
+<footer>
+  <div class="verse">NO WAY? GOD'S WAY!</div>
+  길이 없는 곳에 길을 만드시는 하나님 · 사 43:18-21
+</footer>
+
+<script>
+/* ============================================================
+   ✏️ 여기만 고치면 됩니다
+   - ADS_URL: 노션 '📢 오늘의 광고' 페이지를 웹에 게시한 주소 (notion.site)
+   - 각 목록: 따옴표 안에 한 줄씩. 비워 두면 '준비 중'으로 보입니다.
+   일정·장소·선택특강은 등록 시스템(구글 시트)에서 자동으로 불러옵니다.
+   ============================================================ */
+const ADS_URL = '';
+
+const HANDBOOK = {
+  bring: [
+    // '성경, 필기도구',
+  ],
+  fasting: [
+  ],
+  life: [
+  ],
+};
+
+/* ---------- 아래는 손대지 않아도 됩니다 ---------- */
+const API_URL = 'https://script.google.com/macros/s/AKfycbz_zliml04feq4HOMP8DMbqKdZDsDs38vTRHPgEAcFsDnRuEcn4JrbkO4X-ldVFkyE_Iw/exec';
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const EMPTY = '<div class="empty">준비 중이에요. 곧 채워집니다.</div>';
+const list = arr => arr.length ? '<ul class="list">' + arr.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : EMPTY;
+
+// 광고 버튼
+const adsBtn = $('#adsBtn');
+if (ADS_URL) adsBtn.href = ADS_URL;
+else { adsBtn.textContent = '광고 페이지 준비 중'; adsBtn.classList.add('off'); adsBtn.removeAttribute('href'); }
+
+$('#bringBody').innerHTML = list(HANDBOOK.bring);
+$('#fastingBody').innerHTML = list(HANDBOOK.fasting);
+$('#lifeBody').innerHTML = list(HANDBOOK.life);
+
+// Apps Script가 가끔 응답 없이 멈춰서, 시간이 지나면 끊고 다시 시도한다.
+async function apiGet(params, tries = 4) {
+  for (let i = 1; ; i++) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 7000);
+    try { return await (await fetch(API_URL + '?' + new URLSearchParams(params), { signal: ctrl.signal })).json(); }
+    catch (e) { if (i >= tries) throw e; }
+    finally { clearTimeout(t); }
+  }
+}
+
+// '12월 28일(월)' → 2026-12-28 (한국 시간 기준 오늘과 비교용)
+const dayKey = label => { const m = /(\d+)월\s*(\d+)일/.exec(label); return m ? `${m[1]}-${m[2]}` : ''; };
+function nowKST() {
+  const k = new Date(Date.now() + (new Date().getTimezoneOffset() + 540) * 60000);
+  return { key: `${k.getMonth() + 1}-${k.getDate()}`, min: k.getHours() * 60 + k.getMinutes() };
+}
+const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + (m || 0); };
+
+let schedule = [];
+let selDay = 0;
+function renderDay() {
+  const today = nowKST();
+  $('#dayTabs').innerHTML = schedule.map((d, i) =>
+    `<button role="tab" aria-selected="${i === selDay}" data-i="${i}">${esc(d.day.replace(/^12월\s*/, ''))}` +
+    (dayKey(d.day) === today.key ? '<span class="today">오늘</span>' : '') + '</button>').join('');
+  const d = schedule[selDay];
+  const isToday = dayKey(d.day) === today.key;
+  // 지금 진행 중인 순서: 시작 시각이 지났고 다음 순서 시작 전
+  let nowIdx = -1;
+  if (isToday) d.items.forEach((x, i) => { if (toMin(x.time) <= today.min) nowIdx = i; });
+  $('#timeline').innerHTML = d.items.map((x, i) =>
+    `<li class="${x.item.includes('선택특강') ? 'hl' : ''} ${i === nowIdx ? 'now' : ''}"><b>${esc(x.time)}</b><span>${esc(x.item)}</span></li>`).join('');
+}
+$('#dayTabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  selDay = +b.dataset.i; renderDay();
+});
+
+async function load() {
+  try {
+    const data = await apiGet({ action: 'config' });
+    if (!data.ok) throw new Error(data.error);
+    const s = data.settings;
+    $('#meta').innerHTML = [s.dates, s.place].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('');
+
+    // 일정: 수련회 기간이면 오늘 날짜 탭을 먼저 연다
+    schedule = data.schedule || [];
+    if (schedule.length) {
+      const i = schedule.findIndex(d => dayKey(d.day) === nowKST().key);
+      selDay = i >= 0 ? i : 0;
+      renderDay();
+      setInterval(renderDay, 60000);
+    } else $('#timeline').innerHTML = '<li class="empty">일정 준비 중이에요.</li>';
+
+    // 장소
+    $('#placeInfo').innerHTML = [['일시', s.dates], ['장소', s.place], ['주소', s.address]]
+      .filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+    if (s.address) {
+      const q = encodeURIComponent(s.address);
+      $('#maps').innerHTML = `<a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">네이버 지도</a>` +
+        `<a href="https://map.kakao.com/?q=${q}" target="_blank" rel="noopener">카카오맵</a>`;
+    }
+
+    // 선택특강 (인원·잔여석은 보이지 않음)
+    $('#lectureTime').textContent = s.lectureTime ? `매일 ${s.lectureTime}` : '';
+    const L = data.lectures || {};
+    const label = { 연강: '연강 · 28일·29일 이틀', '1일차': `단강 · ${s.day1Label || '28일'}`, '2일차': `단강 · ${s.day2Label || '29일'}` };
+    const groups = Object.entries(L).filter(([, arr]) => arr && arr.length);
+    $('#lectureList').innerHTML = groups.length ? groups.map(([k, arr]) =>
+      `<details class="lgroup"><summary>${esc(label[k] || k)}<span class="cnt">${arr.length}개</span></summary><div class="body">` + arr.map(l =>
+        `<div class="lec"><span class="t">${esc(l.title)}</span><span class="s">${esc(l.speaker)}</span>` +
+        (l.leaderOnly ? '<span class="tag">순장만</span>' : '') +
+        (l.desc ? `<p>${esc(l.desc)}</p>` : '') + '</div>').join('') + '</div></details>').join('') : EMPTY;
+
+    $('#contactBody').innerHTML = `<p style="margin:0">${esc(s.contact || '각 지구/캠퍼스 간사님께 문의해 주세요.')}</p>`;
+  } catch (e) {
+    const msg = '<div class="empty">정보를 불러오지 못했어요. 잠시 후 새로고침해 주세요.</div>';
+    $('#timeline').innerHTML = `<li>${msg}</li>`;
+    $('#lectureList').innerHTML = msg;
+    $('#contactBody').innerHTML = '<p style="margin:0">각 지구/캠퍼스 간사님께 문의해 주세요.</p>';
+  }
+}
+load();
+
+// 스크롤 위치에 맞춰 목차 칩 강조
+const chips = [...document.querySelectorAll('nav.toc a')];
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  chips.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+  const on = chips.find(a => a.classList.contains('on'));
+  if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+}), { rootMargin: '-45% 0px -50% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => io.observe(s));
+</script>
+</body>
+</html>
