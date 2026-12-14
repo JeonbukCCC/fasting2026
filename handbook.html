@@ -130,6 +130,19 @@
   footer { text-align: center; font-size: 13px; color: var(--muted); padding: 0 16px 32px; }
   footer .verse { font-family: var(--display); font-size: 18px; letter-spacing: .04em; color: var(--brand); margin-bottom: 4px; }
   @media (max-width: 480px) { .hero-band { margin-top: -64px; } }
+  /* 큐티 · 기도카드 */
+  .qtday h3 { margin: 4px 0 2px; font-size: 18px; color: var(--brand); line-height: 1.45; }
+  .qtday .ref { display: inline-block; font-size: 14px; font-weight: 700; color: var(--ink); margin: 2px 0 10px; }
+  .qtday .ref a { margin-left: 8px; font-size: 13px; font-weight: 600; }
+  .qtday ol { margin: 6px 0 0; padding-left: 20px; }
+  .qtday ol li { margin: 6px 0; line-height: 1.55; }
+  .qtday .step { font-size: 12px; font-weight: 700; color: var(--brand); margin-right: 4px; }
+  .cardtabs { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; background: var(--brand-soft); padding: 4px; border-radius: 12px; margin-bottom: 12px; scrollbar-width: none; }
+  .cardtabs::-webkit-scrollbar { display: none; }
+  .cardtabs button { min-width: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: var(--muted); padding: 9px 0; white-space: nowrap; border-radius: 9px; cursor: pointer; }
+  .cardtabs button[aria-selected="true"] { background: #fff; color: var(--brand); box-shadow: 0 1px 4px rgba(58,43,140,.15); }
+  .cardtabs button .today { display: block; font-size: 11px; color: var(--ok); }
+  #cardImg { display: block; width: 100%; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
 </style>
 </head>
 <body>
@@ -149,10 +162,11 @@
     <a href="#ads">📢 광고</a>
     <a href="#prayer">🙏 중보기도함</a>
     <a href="#schedule">일정</a>
+    <a href="#qt">📖 큐티</a>
+    <a href="#card">기도카드</a>
     <a href="#place">장소</a>
     <a href="#lectures">선택특강</a>
     <a href="#bring">준비물</a>
-    <a href="#fasting">금식 안내</a>
     <a href="#life">생활 안내</a>
     <a href="#contact">문의</a>
   </div>
@@ -205,6 +219,20 @@
     <ol class="timeline" id="timeline"><li class="empty">일정을 불러오는 중…</li></ol>
   </section>
 
+  <section class="card" id="qt">
+    <h2>📖 풍성한 삶 큐티 <span class="en">QUIET TIME</span></h2>
+    <p class="note" style="margin-top:-6px">29·30일은 아침 07:30 QT 시간에 함께 묵상해요. 첫날(28일) 본문은 이동 전이나 쉬는 시간에 개인적으로 묵상해 주세요. 본문 해설은 풍성한 삶 책에서 확인하세요.</p>
+    <div class="daytabs" role="tablist" id="qtTabs"></div>
+    <div id="qtBody"></div>
+  </section>
+
+  <section class="card" id="card">
+    <h2>🙏 기도카드 <span class="en">PRAYER CARD</span></h2>
+    <p class="note" style="margin-top:-6px">2026 CCC 금식수련회 전북CCC 요일별 기도카드예요. 그림을 누르면 크게 볼 수 있어요.</p>
+    <div class="cardtabs" role="tablist" id="cardTabs"></div>
+    <a id="cardLink" href="#" target="_blank" rel="noopener"><img id="cardImg" alt="" loading="lazy"></a>
+  </section>
+
   <section class="card" id="place">
     <h2>장소 <span class="en">PLACE</span></h2>
     <dl class="info" id="placeInfo"></dl>
@@ -221,11 +249,6 @@
   <section class="card" id="bring">
     <h2>준비물 <span class="en">CHECKLIST</span></h2>
     <div id="bringBody"></div>
-  </section>
-
-  <section class="card" id="fasting">
-    <h2>금식 안내 <span class="en">FASTING</span></h2>
-    <div id="fastingBody"></div>
   </section>
 
   <section class="card" id="life">
@@ -275,7 +298,31 @@ const HANDBOOK = {
     '이불·침구 (수련원에서 제공)',
     '생수·소금 (진행팀에서 나눠 드려요)',
   ],
-  fasting: [
+  // 풍성한 삶 2026년 11·12월호 본문 범위. 책 내용은 옮기지 않고, 묵상 질문은 핸드북용으로 새로 썼어요.
+  qt: [
+    { key: '12-28', day: '12월 28일 (월)', ref: '룻기 2:18–3:5', chap: 2, title: '“어머니의 말씀대로 내가 다 행하리이다” (3:5)',
+      q: ['나오미가 보아스의 이름을 듣고 무엇을 깨달았는지 찾아보세요. (2:20)',
+          '절망하던 나오미가 룻을 위해 다시 계획을 세우게 된 계기는 무엇일까요?',
+          '룻처럼 “말씀대로 하겠습니다”라고 순종해야 할 일이 오늘 나에게 있나요?'] },
+    { key: '12-29', day: '12월 29일 (화)', ref: '룻기 3:6–18', chap: 3, title: '“네가 현숙한 여자인 줄을 아느니라” (3:11)',
+      q: ['보아스는 룻의 요청에 어떻게 반응하고, 무엇을 약속하나요?',
+          '보아스가 더 가까운 기업 무를 자를 먼저 생각한 데서 어떤 성품이 보이나요?',
+          '“이 일을 성취하기 전에는 쉬지 아니하리라”(3:18)는 말씀 앞에서, 하나님께 맡기고 기다려야 할 일은 무엇인가요?'] },
+    { key: '12-30', day: '12월 30일 (수)', ref: '룻기 4:1–10', chap: 4, title: '“죽은 자의 기업을 그의 이름으로 세워” (4:10)',
+      q: ['보아스가 성문에서 일을 공개적으로, 정해진 절차대로 처리한 모습을 살펴보세요.',
+          '다른 친족은 왜 기업 무르기를 포기했고, 보아스는 무엇을 감수했나요?',
+          '나를 위해 값을 치르신 예수님의 구속을 떠올리며, 수련회를 마치는 오늘 드릴 고백을 적어 보세요.'] },
+  ],
+  // 기도카드 (prayer-card 폴더의 그림). 일요일 7번은 선교지 이름을 빼고 다시 적었어요.
+  card: [
+    { label: '표지', file: '0-cover.jpg', alt: '2026 CCC 금식수련회 전북CCC 요일별 기도카드 표지' },
+    { label: '월', wd: 1, file: '1-mon.jpg', alt: '월요일 기도제목: 전체' },
+    { label: '화', wd: 2, file: '2-tue.jpg', alt: '화요일 기도제목: 저녁집회' },
+    { label: '수', wd: 3, file: '3-wed.jpg', alt: '수요일 기도제목: 프로그램' },
+    { label: '목', wd: 4, file: '4-thu.jpg', alt: '목요일 기도제목: 준비, 등록, 홍보' },
+    { label: '금', wd: 5, file: '5-fri.jpg', alt: '금요일 기도제목: 지원팀(봉사와 운영)' },
+    { label: '토', wd: 6, file: '6-sat.jpg', alt: '토요일 기도제목: 지구별 기도제목' },
+    { label: '일', wd: 0, file: '7-sun.jpg', alt: '일요일 기도제목: 나라, 북한, 선교' },
   ],
   life: [
     '등록은 등록처에서, 몸이 아픈 지체들은 진행실과 진료실을 찾아주세요.',
@@ -300,8 +347,42 @@ else { adsBtn.textContent = '광고 페이지 준비 중'; adsBtn.classList.add(
 $('#bringBody').innerHTML = list(HANDBOOK.bring) +
   (HANDBOOK.bringLecture?.length ? '<h3 class="subh">📚 선택특강 준비물 <small>신청한 특강만</small></h3>' + list(HANDBOOK.bringLecture) : '') +
   (HANDBOOK.bringFree?.length ? '<h3 class="subh">🙆 따로 안 챙겨도 돼요</h3>' + list(HANDBOOK.bringFree) : '');
-$('#fastingBody').innerHTML = list(HANDBOOK.fasting);
 $('#lifeBody').innerHTML = list(HANDBOOK.life);
+// 풍성한 삶 큐티: 수련회 기간이면 오늘 본문을 먼저 연다
+let qtSel = Math.max(0, HANDBOOK.qt.findIndex(d => d.key === nowKST().key));
+function renderQT() {
+  const today = nowKST().key;
+  $('#qtTabs').innerHTML = HANDBOOK.qt.map((d, i) =>
+    `<button role="tab" aria-selected="${i === qtSel}" data-i="${i}">${esc(d.day.replace(/^12월\s*/, ''))}` +
+    (d.key === today ? '<span class="today">오늘</span>' : '') + '</button>').join('');
+  const d = HANDBOOK.qt[qtSel];
+  const steps = ['관찰', '묵상', '적용'];
+  $('#qtBody').innerHTML = `<div class="qtday"><h3>${esc(d.title)}</h3>` +
+    `<span class="ref">📖 ${esc(d.ref)}<a href="https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=rut&chap=${d.chap}" target="_blank" rel="noopener">본문 읽기 ↗</a></span>` +
+    `<ol>${d.q.map((x, i) => `<li><span class="step">${steps[i] || ''}</span>${esc(x)}</li>`).join('')}</ol></div>`;
+}
+$('#qtTabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  qtSel = +b.dataset.i; renderQT();
+});
+renderQT();
+
+// 기도카드: 오늘 요일 카드를 먼저 연다
+const kstWd = new Date(Date.now() + (new Date().getTimezoneOffset() + 540) * 60000).getDay();
+let cardSel = Math.max(0, HANDBOOK.card.findIndex(c => c.wd === kstWd));
+function renderCard() {
+  $('#cardTabs').innerHTML = HANDBOOK.card.map((c, i) =>
+    `<button role="tab" aria-selected="${i === cardSel}" data-i="${i}">${esc(c.label)}` +
+    (c.wd === kstWd ? '<span class="today">오늘</span>' : '') + '</button>').join('');
+  const c = HANDBOOK.card[cardSel], src = 'prayer-card/' + c.file;
+  $('#cardImg').src = src; $('#cardImg').alt = c.alt; $('#cardLink').href = src;
+}
+$('#cardTabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  cardSel = +b.dataset.i; renderCard();
+});
+renderCard();
+
 
 // Apps Script가 가끔 응답 없이 멈춰서, 시간이 지나면 끊고 다시 시도한다.
 async function apiGet(params, tries = 4) {
