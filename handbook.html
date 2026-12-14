@@ -59,6 +59,31 @@
   #ads h2 { color: #fff; }
   #ads h2 .en { color: #c9d3ff; }
   #ads p { margin: 0 0 14px; font-size: 15px; opacity: .92; }
+  /* 노션 광고를 글자로 보여 주는 칸 */
+  #adsFeed { background: #fff; color: var(--ink); border-radius: 14px; padding: 4px 16px; margin-bottom: 10px; }
+  #adsFeed p { opacity: 1; font-size: 15px; margin: 6px 0; line-height: 1.65; }
+  #adsFeed .asec { padding: 12px 0; border-top: 1px solid #ecebf5; }
+  #adsFeed .asec:first-child { border-top: 0; }
+  #adsFeed .asec > h3, #adsFeed summary { margin: 0 0 4px; font-size: 16px; font-weight: 800; color: var(--brand); }
+  #adsFeed summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; margin: 0; }
+  #adsFeed summary::-webkit-details-marker { display: none; }
+  #adsFeed summary::after { content: '펼치기 ▾'; font-size: 12px; font-weight: 700; color: var(--muted); }
+  #adsFeed details[open] summary::after { content: '접기 ▴'; }
+  #adsFeed details[open] summary { margin-bottom: 4px; }
+  #adsFeed .tag { font-size: 11px; font-weight: 800; color: #fff; background: var(--ok); border-radius: 99px; padding: 2px 8px; margin-left: 6px; vertical-align: 2px; }
+  #adsFeed ul, #adsFeed ol { margin: 6px 0; padding-left: 20px; }
+  #adsFeed li { margin: 4px 0; line-height: 1.6; }
+  #adsFeed h4 { margin: 10px 0 2px; font-size: 15px; }
+  #adsFeed .call { display: flex; gap: 8px; background: #f6f6fb; border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+  #adsFeed blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid var(--brand-soft); color: #444; }
+  #adsFeed img { display: block; max-width: 100%; border-radius: 10px; margin: 8px 0; }
+  #adsFeed a { color: var(--brand); font-weight: 700; word-break: break-all; }
+  #adsFeed .c-gray { color: #8a8a99; } #adsFeed .c-red { color: #d4380d; } #adsFeed .c-blue { color: #1d63d8; }
+  #adsFeed .c-green { color: #2f8a4b; } #adsFeed .c-orange { color: #d9730d; } #adsFeed .c-purple { color: var(--brand); }
+  #adsFeed .c-brown { color: #8b5a3c; } #adsFeed .c-pink { color: #c4307a; } #adsFeed .c-yellow { color: #b38600; }
+  #adsFeed [class*="_background"] { background: #fff4c2; border-radius: 3px; }
+  #adsFeed .upd { font-size: 12px; color: var(--muted); text-align: right; padding: 0 0 10px; }
+  #ads .btn.small { padding: 10px; font-size: 14px; font-weight: 700; background: rgba(255,255,255,.14); color: #fff; box-shadow: none; }
   .btn { display: block; text-align: center; text-decoration: none; border-radius: 14px; padding: 15px; font-size: 17px; font-weight: 800; background: #fff; color: var(--brand); box-shadow: 0 8px 20px rgba(20,14,70,.25); }
   .btn.off { background: rgba(255,255,255,.2); color: #fff; box-shadow: none; pointer-events: none; }
 
@@ -179,7 +204,8 @@
 <main class="wrap">
   <section class="card" id="ads">
     <h2>📢 오늘의 광고 <span class="en">NOTICE</span></h2>
-    <p>수련회 중 바뀌는 소식과 광고는 여기에서 바로 확인하세요.</p>
+    <p id="adsLead">수련회 중 바뀌는 소식과 광고는 여기에서 바로 확인하세요.</p>
+    <div id="adsFeed" hidden></div>
     <a class="btn" id="adsBtn" href="#" target="_blank" rel="noopener">광고 보러 가기</a>
   </section>
 
@@ -278,6 +304,8 @@
    일정·장소·선택특강은 등록 시스템(구글 시트)에서 자동으로 불러옵니다.
    ============================================================ */
 const ADS_URL = 'https://dune-guan-5d4.notion.site/43648ec0544e81679f2dee8527a93503';
+// 노션 광고를 글자로 읽어 오는 Apps Script 웹 앱 주소 (…/exec). 비워 두면 '광고 보러 가기' 버튼만 보입니다.
+const ADS_API = 'https://script.google.com/macros/s/AKfycbzKhe6l_COqdQpTXMjEImaRVjnEiuynypYzU87BfbhLnjbeHdrM9PYHyhTZMSYczULa/exec';
 
 // 중보기도함 Apps Script 웹 앱 주소 (…/exec). 비워 두면 보내기 버튼이 '준비 중'으로 보입니다.
 const PRAYER_URL = 'https://script.google.com/macros/s/AKfycbyz8OcbPAJeCqDgepA6KcJ3Y3GRYu2vj2uA86Dj2WkA8TzFomCYts7KzMqCG-Fam7TX/exec';
@@ -347,6 +375,92 @@ const list = arr => arr.length ? '<ul class="list">' + arr.map(x => `<li>${esc(x
 const adsBtn = $('#adsBtn');
 if (ADS_URL) adsBtn.href = ADS_URL;
 else { adsBtn.textContent = '광고 페이지 준비 중'; adsBtn.classList.add('off'); adsBtn.removeAttribute('href'); }
+
+// 노션 광고를 핸드북 글자로 보여 준다 (1분마다 새로 읽음)
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
+function richHTML(arr) {
+  return (arr || []).map(r => {
+    let h = esc(r.t).replace(/\n/g, '<br>');
+    if (r.b) h = `<b>${h}</b>`;
+    if (r.i) h = `<i>${h}</i>`;
+    if (r.u) h = `<u>${h}</u>`;
+    if (r.s) h = `<s>${h}</s>`;
+    if (r.c && /^[a-z_]+$/.test(r.c)) h = `<span class="c-${r.c.replace('_background', '')} ${r.c.endsWith('_background') ? r.c : ''}">${h}</span>`;
+    const u = safeUrl(r.h);
+    if (u) h = `<a href="${esc(u)}" target="_blank" rel="noopener">${h}</a>`;
+    return h;
+  }).join('');
+}
+const plain = arr => (arr || []).map(r => r.t).join('').trim();
+function blocksHTML(blocks) {
+  let html = '', listTag = '';
+  const close = () => { if (listTag) { html += `</${listTag}>`; listTag = ''; } };
+  for (const b of blocks || []) {
+    const want = b.type === 'bulleted_list_item' ? 'ul' : b.type === 'numbered_list_item' ? 'ol' : '';
+    if (want !== listTag) { close(); if (want) { html += `<${want}>`; listTag = want; } }
+    const kids = b.children ? blocksHTML(b.children) : '';
+    switch (b.type) {
+      case 'bulleted_list_item': case 'numbered_list_item': html += `<li>${richHTML(b.text)}${kids}</li>`; break;
+      case 'paragraph': if (plain(b.text)) html += `<p>${richHTML(b.text)}</p>`; html += kids; break;
+      case 'heading_3': html += `<h4>${richHTML(b.text)}</h4>`; break;
+      case 'to_do': html += `<p>${b.checked ? '☑' : '☐'} ${richHTML(b.text)}</p>${kids}`; break;
+      case 'toggle': html += `<details><summary>${richHTML(b.text)}</summary>${kids}</details>`; break;
+      case 'quote': html += `<blockquote>${richHTML(b.text)}${kids}</blockquote>`; break;
+      case 'callout': html += `<div class="call"><span>${esc(b.icon || '💡')}</span><div>${richHTML(b.text)}${kids}</div></div>`; break;
+      case 'image': { const u = safeUrl(b.url); if (u) html += `<img src="${esc(u)}" alt="${esc(plain(b.caption) || '광고 그림')}" loading="lazy">`; break; }
+      case 'link': { const u = safeUrl(b.url); if (u) html += `<p><a href="${esc(u)}" target="_blank" rel="noopener">🔗 ${esc(plain(b.caption) || u)}</a></p>`; break; }
+    }
+  }
+  close();
+  return html;
+}
+function renderAds(data) {
+  // 제목(heading_1·2)마다 묶는다. 제목 앞의 글은 맨 위에 그대로.
+  const secs = [{ title: '', blocks: [] }];
+  for (const b of data.blocks || []) {
+    if (b.type === 'heading_1' || b.type === 'heading_2') secs.push({ title: plain(b.text), blocks: [] });
+    else if (b.type !== 'divider') secs[secs.length - 1].blocks.push(b);
+  }
+  const today = nowKST().key;
+  const filled = sec => {
+    const txt = sec.blocks.map(b => plain(b.text) + (b.children ? 'x' : '') + (b.url ? 'x' : '')).join('').replace(/광고\s*준비\s*중/g, '').trim();
+    return txt.length > 0;
+  };
+  let html = '';
+  for (const sec of secs) {
+    if (!filled(sec)) continue;
+    const key = dayKey(sec.title), body = blocksHTML(sec.blocks);
+    if (!sec.title) html += `<div class="asec">${body}</div>`;
+    else if (!key) html += `<div class="asec"><h3>${esc(sec.title)}</h3>${body}</div>`;
+    else if (key === today) html += `<div class="asec"><h3>${esc(sec.title)}<span class="tag">오늘</span></h3>${body}</div>`;
+    else html += `<div class="asec"><details><summary>${esc(sec.title)}</summary>${body}</details></div>`;
+  }
+  if (!html) html = '<div class="asec"><p class="c-gray">아직 올라온 광고가 없어요.</p></div>';
+  const t = new Date(data.updated || Date.now());
+  html += `<div class="upd">${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')} 기준 · 1분마다 새로 고쳐져요</div>`;
+  // 사용자가 펼쳐 둔 날짜는 새로 그린 뒤에도 펼쳐 둔다
+  const open = [...document.querySelectorAll('#adsFeed details[open] summary')].map(x => x.textContent);
+  const feed = $('#adsFeed');
+  feed.innerHTML = html;
+  feed.querySelectorAll('details summary').forEach(x => { if (open.includes(x.textContent)) x.parentElement.open = true; });
+  feed.hidden = false;
+  $('#adsLead').hidden = true;
+  adsBtn.classList.add('small'); adsBtn.textContent = '노션에서 크게 보기';
+}
+async function loadAds() {
+  if (!ADS_API || document.hidden) return;
+  const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 12000);
+  try {
+    const data = await (await fetch(ADS_API, { signal: ctrl.signal })).json();
+    if (data.ok) renderAds(data);
+  } catch (e) { /* 못 불러오면 버튼만 보이는 원래 모습 그대로 */ }
+  finally { clearTimeout(t); }
+}
+if (ADS_API) {
+  loadAds();
+  setInterval(loadAds, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadAds(); });
+}
 
 $('#bringBody').innerHTML = list(HANDBOOK.bring) +
   (HANDBOOK.bringLecture?.length ? '<h3 class="subh">📚 선택특강 준비물 <small>신청한 특강만</small></h3>' + list(HANDBOOK.bringLecture) : '') +
