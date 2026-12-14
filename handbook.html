@@ -99,6 +99,8 @@
   /* 안내 목록 */
   ul.list { margin: 0; padding-left: 20px; font-size: 15px; }
   ul.list li { margin-bottom: 6px; }
+  h3.subh { margin: 18px 0 8px; font-size: 15px; color: var(--ink); }
+  h3.subh small { font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 4px; }
 
   /* 중보기도함 */
   .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--brand-soft); padding: 4px; border-radius: 12px; margin-bottom: 14px; }
@@ -255,7 +257,23 @@ const PRAYER_URL = 'https://script.google.com/macros/s/AKfycbyz8OcbPAJeCqDgepA6K
 
 const HANDBOOK = {
   bring: [
-    // '성경, 필기도구',
+    '성경, 필기도구, 노트',
+    '세면도구, 수건, 갈아입을 옷',
+    '개인 실내화 또는 슬리퍼',
+    '따뜻한 겉옷 (12월 말 산속 수련원이라 추워요)',
+    '개인 상비약 (복용 중인 약이 있으면 꼭 챙겨 주세요)',
+    '휴대폰 충전기',
+  ],
+  // 선택특강별 준비물: 해당 특강 신청자만
+  bringLecture: [
+    '「감사로 쓰고 기도로 잇다」 볼펜',
+    '「바쁜 순장님을 위한 AI 순모임 준비법」 실습용 순모임 교재',
+    '「레위기 재미있을까?」 선과제: 레위기 읽어 오기',
+  ],
+  // 따로 챙기지 않아도 되는 것
+  bringFree: [
+    '이불·침구 (수련원에서 제공)',
+    '생수·소금 (진행팀에서 나눠 드려요)',
   ],
   fasting: [
   ],
@@ -275,7 +293,9 @@ const adsBtn = $('#adsBtn');
 if (ADS_URL) adsBtn.href = ADS_URL;
 else { adsBtn.textContent = '광고 페이지 준비 중'; adsBtn.classList.add('off'); adsBtn.removeAttribute('href'); }
 
-$('#bringBody').innerHTML = list(HANDBOOK.bring);
+$('#bringBody').innerHTML = list(HANDBOOK.bring) +
+  (HANDBOOK.bringLecture?.length ? '<h3 class="subh">📚 선택특강 준비물 <small>신청한 특강만</small></h3>' + list(HANDBOOK.bringLecture) : '') +
+  (HANDBOOK.bringFree?.length ? '<h3 class="subh">🙆 따로 안 챙겨도 돼요</h3>' + list(HANDBOOK.bringFree) : '');
 $('#fastingBody').innerHTML = list(HANDBOOK.fasting);
 $('#lifeBody').innerHTML = list(HANDBOOK.life);
 
