@@ -171,6 +171,11 @@
   .cardtabs button { min-width: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: var(--muted); padding: 9px 0; white-space: nowrap; border-radius: 9px; cursor: pointer; }
   .cardtabs button[aria-selected="true"] { background: #fff; color: var(--brand); box-shadow: 0 1px 4px rgba(58,43,140,.15); }
   .cardtabs button .today { display: block; font-size: 11px; color: var(--ok); }
+  #facImg { display: block; width: 100%; height: auto; aspect-ratio: 1654 / 2340; background: #eef0fa; border-radius: 12px; border: 1px solid var(--line); }
+  .facts { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 8px; }
+  .facts li { background: var(--brand-soft); border-radius: 12px; padding: 11px 14px; font-size: 15px; line-height: 1.5; word-break: keep-all; }
+  .facts b { color: var(--brand); }
+  #facility .pdf { display: block; margin-top: 10px; text-align: center; text-decoration: none; font-weight: 700; font-size: 14px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); color: var(--ink); }
   #cardImg { display: block; width: 100%; height: auto; aspect-ratio: 1080 / 1527; background: #eef0fa; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
 </style>
 </head>
@@ -194,6 +199,7 @@
     <a href="#qt">📖 큐티</a>
     <a href="#card">기도카드</a>
     <a href="#place">장소</a>
+    <a href="#facility">🗺️ 시설안내</a>
     <a href="#lectures">선택특강</a>
     <a href="#bring">준비물</a>
     <a href="#life">생활 안내</a>
@@ -267,6 +273,15 @@
     <h2>장소 <span class="en">PLACE</span></h2>
     <dl class="info" id="placeInfo"></dl>
     <div class="maps" id="maps"></div>
+  </section>
+
+  <section class="card" id="facility">
+    <h2>🗺️ 시설안내 <span class="en">FACILITY MAP</span></h2>
+    <ul class="facts" id="facFacts"></ul>
+    <div class="daytabs" role="tablist" id="facTabs"></div>
+    <a id="facLink" href="#" target="_blank" rel="noopener"><img id="facImg" alt="" width="1654" height="2340" loading="lazy"></a>
+    <p class="note" style="margin-top:8px">그림을 누르면 크게 볼 수 있어요. 실제 크기와 거리는 다를 수 있어요.</p>
+    <a class="pdf" href="facility/facility-map.pdf" target="_blank" rel="noopener">안내도 PDF 열기 (3쪽)</a>
   </section>
 
   <section class="card" id="lectures">
@@ -355,6 +370,17 @@ const HANDBOOK = {
     { label: '금', wd: 5, file: '5-fri.jpg', alt: '금요일 기도제목: 지원팀(봉사와 운영)' },
     { label: '토', wd: 6, file: '6-sat.jpg', alt: '토요일 기도제목: 지구별 기도제목' },
     { label: '일', wd: 0, file: '7-sun.jpg', alt: '일요일 기도제목: 나라, 북한, 선교' },
+  ],
+  // 시설안내 (facility 폴더의 그림). facts는 [굵은 글씨, 설명]
+  facts: [
+    ['집회장은 누리관', '인성관 건물 맨 위층(4층)이에요.'],
+    ['청정관 2층 213호 쪽은 인성관 2층과 연결', '2층에서 바로 오갈 수 있어요.'],
+    ['201–209호는 두 건물에 모두 있어요', '방 번호와 건물 이름을 함께 확인하세요.'],
+  ],
+  facility: [
+    { label: '전체', file: '1-map.jpg', alt: '수련회장 전체 3D 안내도. 누리관은 인성관 4층, 청정관은 1–2층이며 두 건물은 2층에서 연결됩니다.' },
+    { label: '인성관', file: '2-insung.jpg', alt: '인성관 층별 3D 안내도. 4층 누리관, 3층 301–311호, 2층 201–209호와 세탁실, 1층 아름관과 사무실.' },
+    { label: '청정관', file: '3-cheongjeong.jpg', alt: '청정관 층별 3D 안내도. 2층 201–213호, 1층 101–109호. 213호 쪽이 인성관 2층과 연결됩니다.' },
   ],
   life: [
     '등록은 등록처에서, 몸이 아픈 지체들은 진행실과 진료실을 찾아주세요.',
@@ -502,6 +528,20 @@ $('#cardTabs').addEventListener('click', e => {
 });
 renderCard();
 
+// 시설안내
+let facSel = 0;
+$('#facFacts').innerHTML = HANDBOOK.facts.map(([a, b]) => `<li><b>${esc(a)}</b><br>${esc(b)}</li>`).join('');
+function renderFacility() {
+  $('#facTabs').innerHTML = HANDBOOK.facility.map((f, i) =>
+    `<button role="tab" aria-selected="${i === facSel}" data-i="${i}">${esc(f.label)}</button>`).join('');
+  const f = HANDBOOK.facility[facSel], src = 'facility/' + f.file;
+  $('#facImg').src = src; $('#facImg').alt = f.alt; $('#facLink').href = src;
+}
+$('#facTabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  facSel = +b.dataset.i; renderFacility();
+});
+renderFacility();
 
 // Apps Script가 가끔 응답 없이 멈춰서, 시간이 지나면 끊고 다시 시도한다.
 async function apiGet(params, tries = 4) {
