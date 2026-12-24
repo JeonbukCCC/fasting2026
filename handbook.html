@@ -146,9 +146,18 @@
   .pick label:has(input:focus-visible) { outline: 2px solid var(--brand-2); }
   .fl { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
   .fl small { font-weight: 400; color: var(--muted); }
-  #prayerForm input[type=text], #prayerForm select, #prayerForm textarea { display: block; width: 100%; font: inherit; font-size: 16px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); margin-bottom: 14px; }
+  #roomForm input[type=text], #prayerForm input[type=text], #prayerForm select, #prayerForm textarea { display: block; width: 100%; font: inherit; font-size: 16px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); margin-bottom: 14px; }
   #prayerForm textarea { resize: vertical; min-height: 120px; margin-bottom: 4px; }
-  #prayerForm :is(input, select, textarea):focus { outline: 2px solid var(--brand-2); outline-offset: 1px; }
+  #roomForm input:focus, #prayerForm :is(input, select, textarea):focus { outline: 2px solid var(--brand-2); outline-offset: 1px; }
+  /* 내 방 찾기 */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mine { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 14px; }
+  .mine h3 { margin: 0 0 4px; font-size: 16px; }
+  .mine .row { padding: 12px 0; border-top: 1px dashed var(--line); }
+  .mine .k { font-size: 13px; font-weight: 700; color: var(--muted); }
+  .mine .room { font-size: 22px; font-weight: 900; color: var(--brand); line-height: 1.35; }
+  .mine .room.wait { font-size: 15px; font-weight: 600; color: var(--muted); }
+  .mine .d { font-size: 14px; word-break: keep-all; }
   .count { text-align: right; font-size: 12px; color: var(--muted); margin-bottom: 14px; }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .send { display: block; width: 100%; border: 0; border-radius: 14px; padding: 15px; font: inherit; font-size: 17px; font-weight: 800; background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; cursor: pointer; box-shadow: 0 8px 20px rgba(58,43,140,.25); }
@@ -200,6 +209,7 @@
   <div class="wrap">
     <button type="button" class="all" id="tocAll" aria-expanded="false" aria-label="전체 메뉴 펼치기">☰ 전체</button>
     <a href="#ads">📢 광고</a>
+    <a href="#myroom">🔎 내 방 찾기</a>
     <a href="#prayer">🙏 중보기도함</a>
     <a href="#schedule">일정</a>
     <a href="#qt">📖 큐티</a>
@@ -219,6 +229,19 @@
     <p id="adsLead">수련회 중 바뀌는 소식과 광고는 여기에서 바로 확인하세요.</p>
     <div id="adsFeed" hidden></div>
     <a class="btn" id="adsBtn" href="#" target="_blank" rel="noopener">광고 보러 가기</a>
+  </section>
+
+  <section class="card" id="myroom">
+    <h2>🔎 내 방 찾기 <span class="en">MY ROOM</span></h2>
+    <p class="note" style="margin-top:-6px">이름과 휴대폰 뒷번호 4자리를 넣으면 내 선택특강 방과 숙소를 볼 수 있어요.</p>
+    <form id="roomForm" novalidate>
+      <div class="two">
+        <div><label class="fl" for="rName">이름</label><input type="text" id="rName" name="who" maxlength="20" autocomplete="name"></div>
+        <div><label class="fl" for="rPhone">휴대폰 뒷 4자리</label><input type="text" id="rPhone" name="phone4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234"></div>
+      </div>
+      <button class="send" type="submit" id="rSend">찾기</button>
+    </form>
+    <div id="rOut" role="status"></div>
   </section>
 
   <section class="card" id="prayer">
@@ -294,7 +317,7 @@
     <h2>선택특강 <span class="en">LECTURES</span></h2>
     <p class="note" id="lectureTime" style="margin-top:-6px"></p>
     <div id="lectureList"><div class="empty">특강 목록을 불러오는 중…</div></div>
-    <p class="note">내가 신청한 특강은 <a href="./">등록 페이지</a>의 '등록 확인' 탭에서 볼 수 있어요.</p>
+    <p class="note">내가 신청한 특강과 방은 <a href="#myroom">내 방 찾기</a>에서 볼 수 있어요.</p>
   </section>
 
   <section class="card" id="bring">
@@ -615,6 +638,7 @@ async function load() {
     }
 
     // 선택특강 (인원·잔여석은 보이지 않음)
+    lectureTime = s.lectureTime || '';
     $('#lectureTime').textContent = s.lectureTime ? `매일 ${s.lectureTime}` : '';
     const L = data.lectures || {};
     const label = { 연강: '연강 · 28일·29일 이틀', '1일차': `단강 · ${s.day1Label || '28일'}`, '2일차': `단강 · ${s.day2Label || '29일'}` };
@@ -636,6 +660,46 @@ async function load() {
   }
 }
 load();
+
+/* ---------- 내 방 찾기 ---------- */
+const rf = $('#roomForm'), rSend = $('#rSend');
+let lectureTime = '';
+rf.elements.phone4.addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
+const rMsg = t => { $('#rOut').innerHTML = `<div class="msg err">${esc(t)}</div>`; };
+const roomRow = (k, room, wait, d) => `<div class="row"><div class="k">${esc(k)}</div>` +
+  `<div class="room${room ? '' : ' wait'}">${esc(room || wait)}</div>${d ? `<div class="d">${esc(d)}</div>` : ''}</div>`;
+function renderRoom(x) {
+  const lec = x.lectures.length
+    ? x.lectures.map(l => roomRow(`선택특강 · ${l.days}${lectureTime ? ' ' + lectureTime : ''}`, l.room, '방이 아직 정해지지 않았어요.',
+        `${l.title}${l.speaker ? ' · ' + l.speaker + ' 간사' : ''}`)).join('')
+    : roomRow('선택특강', '', '신청한 선택특강이 없어요.');
+  return `<div class="mine"><h3>${esc(x.name)}님</h3>${lec}${roomRow('숙소', x.lodging, '숙소는 아직 준비 중이에요.')}</div>`;
+}
+rf.addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = rf.elements.who.value.trim(), phone4 = rf.elements.phone4.value;
+  if (!name) return rMsg('이름을 적어 주세요.');
+  if (phone4.length !== 4) return rMsg('휴대폰 뒷번호 4자리를 적어 주세요.');
+  rSend.disabled = true; rSend.textContent = '찾는 중…'; $('#rOut').innerHTML = '';
+  try {
+    let data;
+    // 이름과 번호가 주소에 남지 않게 POST로 보낸다. 응답이 없으면 끊고 다시 시도.
+    for (let i = 1; ; i++) {
+      const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 10000);
+      try {
+        data = await (await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'myroom', name, phone4 }), signal: ctrl.signal })).json();
+        break;
+      } catch (err) { if (i >= 3) throw new Error('불러오지 못했어요. 잠시 후 다시 시도해 주세요.'); }
+      finally { clearTimeout(t); }
+    }
+    if (!data.ok) throw new Error(data.error || '잠시 후 다시 시도해 주세요.');
+    if (!data.found) return rMsg('등록 내역을 찾지 못했어요. 이름과 등록할 때 적은 휴대폰 번호를 확인해 주세요.');
+    $('#rOut').innerHTML = data.records.map(renderRoom).join('') +
+      '<p class="note">201–209호는 인성관과 청정관에 모두 있어요. 건물 이름을 꼭 확인하고, 위치는 <a href="#facility">시설안내</a>에서 보세요.</p>';
+  } catch (err) { rMsg(err.message); }
+  finally { rSend.disabled = false; rSend.textContent = '찾기'; }
+});
 
 /* ---------- 중보기도함 ---------- */
 let campuses = {};
