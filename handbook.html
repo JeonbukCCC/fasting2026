@@ -124,6 +124,8 @@
   .lec .t { font-weight: 800; }
   .lec .s { font-size: 13px; color: var(--muted); margin-left: 4px; }
   .lec .tag { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 99px; background: var(--brand-soft); color: var(--brand); vertical-align: 1px; }
+  .lec .where { margin-top: 4px; font-size: 15px; font-weight: 800; color: var(--brand); }
+  .lgroup .when { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--muted); }
   .lec p { margin: 4px 0 0; font-size: 14px; opacity: .85; }
 
   /* 안내 목록 */
@@ -355,6 +357,15 @@ const ADS_API = 'https://script.google.com/macros/s/AKfycbzKhe6l_COqdQpTXMjEImaR
 const PRAYER_URL = 'https://script.google.com/macros/s/AKfycbyz8OcbPAJeCqDgepA6KcJ3Y3GRYu2vj2uA86Dj2WkA8TzFomCYts7KzMqCG-Fam7TX/exec';
 
 const HANDBOOK = {
+  // 선택특강 시간: 날마다 다름
+  lectureTimes: { '28일': '28일(월) 16:20–17:50', '29일': '29일(화) 16:00–17:30' },
+  // 선택특강 목록에 보이는 강의실 (강사 이름: 강의실). 방이 바뀌면 등록 DB '강의' 탭의 '장소'도 함께 고칠 것 (호실 검색은 시트를 봄)
+  lectureRooms: {
+    박주영: '누리관 (인성관 4층)', 김요한: '청정관 204호', 허한영: '청정관 205호', 정유화: '청정관 207호',
+    온순천: '청정관 208호', 조아라: '청정관 209호', 이용섭: '청정관 210호', 봉서윤: '청정관 211호',
+    최윤설: '청정관 102호', 노제은: '청정관 103호', 윤채현: '청정관 104호', 김지수: '청정관 104호',
+    문정혜: '청정관 105호', 김관식: '청정관 105호',
+  },
   bring: [
     '성경, 필기도구, 노트',
     '세면도구, 수건, 갈아입을 옷',
@@ -638,15 +649,17 @@ async function load() {
     }
 
     // 선택특강 (인원·잔여석은 보이지 않음)
-    lectureTime = s.lectureTime || '';
-    $('#lectureTime').textContent = s.lectureTime ? `매일 ${s.lectureTime}` : '';
+    const T = HANDBOOK.lectureTimes;
+    $('#lectureTime').innerHTML = `🕓 <b>${esc(T['28일'])}</b><br>🕓 <b>${esc(T['29일'])}</b>`;
+    const when = { 연강: `${T['28일']} · ${T['29일']}`, '1일차': T['28일'], '2일차': T['29일'] };
     const L = data.lectures || {};
     const label = { 연강: '연강 · 28일·29일 이틀', '1일차': `단강 · ${s.day1Label || '28일'}`, '2일차': `단강 · ${s.day2Label || '29일'}` };
     const groups = Object.entries(L).filter(([, arr]) => arr && arr.length);
     $('#lectureList').innerHTML = groups.length ? groups.map(([k, arr]) =>
-      `<details class="lgroup"><summary>${esc(label[k] || k)}<span class="cnt">${arr.length}개</span></summary><div class="body">` + arr.map(l =>
+      `<details class="lgroup"><summary>${esc(label[k] || k)}<span class="cnt">${arr.length}개</span></summary><div class="body"><p class="when">🕓 ${esc(when[k] || '')}</p>` + arr.map(l =>
         `<div class="lec"><span class="t">${esc(l.title)}</span><span class="s">${esc(l.speaker)}</span>` +
         (l.leaderOnly ? '<span class="tag">순장만</span>' : '') +
+        (HANDBOOK.lectureRooms[l.speaker] ? `<div class="where">📍 ${esc(HANDBOOK.lectureRooms[l.speaker])}</div>` : '') +
         (l.desc ? `<p>${esc(l.desc)}</p>` : '') + '</div>').join('') + '</div></details>').join('') : EMPTY;
 
     $('#contactBody').innerHTML = `<p style="margin:0">${esc(s.contact || '각 지구/캠퍼스 간사님께 문의해 주세요.')}</p>`;
@@ -663,14 +676,14 @@ load();
 
 /* ---------- 내 방 찾기 ---------- */
 const rf = $('#roomForm'), rSend = $('#rSend');
-let lectureTime = '';
+const lectureWhen = days => days.split('·').map(d => HANDBOOK.lectureTimes[d] || d).join(' · ');
 rf.elements.phone4.addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
 const rMsg = t => { $('#rOut').innerHTML = `<div class="msg err">${esc(t)}</div>`; };
 const roomRow = (k, room, wait, d) => `<div class="row"><div class="k">${esc(k)}</div>` +
   `<div class="room${room ? '' : ' wait'}">${esc(room || wait)}</div>${d ? `<div class="d">${esc(d)}</div>` : ''}</div>`;
 function renderRoom(x) {
   const lec = x.lectures.length
-    ? x.lectures.map(l => roomRow(`${l.days}${lectureTime ? ' ' + lectureTime : ''}`, l.room, '호실이 아직 정해지지 않았어요.',
+    ? x.lectures.map(l => roomRow(lectureWhen(l.days), l.room, '호실이 아직 정해지지 않았어요.',
         `${l.title}${l.speaker ? ' · ' + l.speaker + ' 간사' : ''}`)).join('')
     : roomRow('', '', '신청한 선택특강이 없어요.');
   return `<div class="mine"><h3>🛏️ ${esc(x.name)}님의 숙소</h3>${roomRow('', x.lodging, '숙소는 아직 준비 중이에요.')}</div>` +
