@@ -209,7 +209,7 @@
   <div class="wrap">
     <button type="button" class="all" id="tocAll" aria-expanded="false" aria-label="전체 메뉴 펼치기">☰ 전체</button>
     <a href="#ads">📢 광고</a>
-    <a href="#myroom">🔎 내 방 찾기</a>
+    <a href="#myroom">🔎 숙소·특강 호실 찾기</a>
     <a href="#prayer">🙏 중보기도함</a>
     <a href="#schedule">일정</a>
     <a href="#qt">📖 큐티</a>
@@ -232,14 +232,14 @@
   </section>
 
   <section class="card" id="myroom">
-    <h2>🔎 내 방 찾기 <span class="en">MY ROOM</span></h2>
-    <p class="note" style="margin-top:-6px">이름과 휴대폰 뒷번호 4자리를 넣으면 내 선택특강 방과 숙소를 볼 수 있어요.</p>
+    <h2>🔎 내 숙소 · 선택특강 호실 찾기</h2>
+    <p class="note" style="margin-top:-6px">이름과 휴대폰 뒷번호 4자리를 넣으면 <b>내 숙소</b>와 <b>내가 신청한 선택특강 호실</b>이 함께 나와요.</p>
     <form id="roomForm" novalidate>
       <div class="two">
         <div><label class="fl" for="rName">이름</label><input type="text" id="rName" name="who" maxlength="20" autocomplete="name"></div>
         <div><label class="fl" for="rPhone">휴대폰 뒷 4자리</label><input type="text" id="rPhone" name="phone4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234"></div>
       </div>
-      <button class="send" type="submit" id="rSend">찾기</button>
+      <button class="send" type="submit" id="rSend">내 호실 찾기</button>
     </form>
     <div id="rOut" role="status"></div>
   </section>
@@ -317,7 +317,7 @@
     <h2>선택특강 <span class="en">LECTURES</span></h2>
     <p class="note" id="lectureTime" style="margin-top:-6px"></p>
     <div id="lectureList"><div class="empty">특강 목록을 불러오는 중…</div></div>
-    <p class="note">내가 신청한 특강과 방은 <a href="#myroom">내 방 찾기</a>에서 볼 수 있어요.</p>
+    <a class="btn" href="#myroom" style="background:var(--brand);color:#fff">🔎 내 선택특강 호실 찾기</a>
   </section>
 
   <section class="card" id="bring">
@@ -670,10 +670,11 @@ const roomRow = (k, room, wait, d) => `<div class="row"><div class="k">${esc(k)}
   `<div class="room${room ? '' : ' wait'}">${esc(room || wait)}</div>${d ? `<div class="d">${esc(d)}</div>` : ''}</div>`;
 function renderRoom(x) {
   const lec = x.lectures.length
-    ? x.lectures.map(l => roomRow(`선택특강 · ${l.days}${lectureTime ? ' ' + lectureTime : ''}`, l.room, '방이 아직 정해지지 않았어요.',
+    ? x.lectures.map(l => roomRow(`${l.days}${lectureTime ? ' ' + lectureTime : ''}`, l.room, '호실이 아직 정해지지 않았어요.',
         `${l.title}${l.speaker ? ' · ' + l.speaker + ' 간사' : ''}`)).join('')
-    : roomRow('선택특강', '', '신청한 선택특강이 없어요.');
-  return `<div class="mine"><h3>${esc(x.name)}님</h3>${lec}${roomRow('숙소', x.lodging, '숙소는 아직 준비 중이에요.')}</div>`;
+    : roomRow('', '', '신청한 선택특강이 없어요.');
+  return `<div class="mine"><h3>🛏️ ${esc(x.name)}님의 숙소</h3>${roomRow('', x.lodging, '숙소는 아직 준비 중이에요.')}</div>` +
+    `<div class="mine"><h3>📚 ${esc(x.name)}님의 선택특강 호실</h3>${lec}</div>`;
 }
 rf.addEventListener('submit', async e => {
   e.preventDefault();
@@ -698,7 +699,7 @@ rf.addEventListener('submit', async e => {
     $('#rOut').innerHTML = data.records.map(renderRoom).join('') +
       '<p class="note">201–209호는 인성관과 청정관에 모두 있어요. 건물 이름을 꼭 확인하고, 위치는 <a href="#facility">시설안내</a>에서 보세요.</p>';
   } catch (err) { rMsg(err.message); }
-  finally { rSend.disabled = false; rSend.textContent = '찾기'; }
+  finally { rSend.disabled = false; rSend.textContent = '내 호실 찾기'; }
 });
 
 /* ---------- 중보기도함 ---------- */
