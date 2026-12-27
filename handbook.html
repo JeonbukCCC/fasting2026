@@ -114,11 +114,11 @@
   /* 선택특강 */
   details.lgroup { border-top: 1px solid var(--line); }
   details.lgroup:last-of-type { border-bottom: 1px solid var(--line); margin-bottom: 12px; }
-  details.lgroup summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 13px 2px; font-size: 15px; font-weight: 800; color: var(--ink); }
-  details.lgroup summary::-webkit-details-marker { display: none; }
-  details.lgroup summary .cnt { font-size: 12px; font-weight: 700; color: var(--muted); }
-  details.lgroup summary::after { content: "펼치기 ▾"; margin-left: auto; font-size: 12px; font-weight: 700; color: var(--brand-2); }
-  details.lgroup[open] summary::after { content: "접기 ▴"; }
+  details.lgroup > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 13px 2px; font-size: 15px; font-weight: 800; color: var(--ink); }
+  details.lgroup > summary::-webkit-details-marker { display: none; }
+  details.lgroup > summary .cnt { font-size: 12px; font-weight: 700; color: var(--muted); }
+  details.lgroup > summary::after { content: "펼치기 ▾"; margin-left: auto; font-size: 12px; font-weight: 700; color: var(--brand-2); }
+  details.lgroup[open] > summary::after { content: "접기 ▴"; }
   details.lgroup .body { padding-bottom: 6px; }
   .lec { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
   .lec .t { font-weight: 800; }
@@ -127,6 +127,18 @@
   .lec .where { margin-top: 4px; font-size: 15px; font-weight: 800; color: var(--brand); }
   .lgroup .when { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--muted); }
   .lec p { margin: 4px 0 0; font-size: 14px; opacity: .85; }
+
+  /* 강의안 */
+  details.hand { margin-top: 10px; }
+  details.hand > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 12px; border-radius: 12px; background: var(--brand-soft); color: var(--brand); font-size: 15px; font-weight: 800; }
+  details.hand > summary::-webkit-details-marker { display: none; }
+  details.hand > summary::after { content: "▾"; }
+  details.hand[open] > summary::after { content: "▴"; }
+  details.hand > summary small { font-size: 12px; font-weight: 600; }
+  .hand h4 { margin: 16px 0 8px; font-size: 15px; }
+  .hand img { display: block; width: 100%; height: auto; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .hand .pdf { display: block; margin: 8px 0; padding: 11px; text-align: center; text-decoration: none; font-size: 14px; font-weight: 700; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); }
+  .hand .shut { display: block; width: 100%; min-height: 44px; margin-top: 8px; border: 0; border-radius: 12px; background: var(--brand-soft); color: var(--brand); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
 
   /* 안내 목록 */
   ul.list { margin: 0; padding-left: 20px; font-size: 15px; }
@@ -318,6 +330,7 @@
   <section class="card" id="lectures">
     <h2>선택특강 <span class="en">LECTURES</span></h2>
     <p class="note" id="lectureTime" style="margin-top:-6px"></p>
+    <p class="note">📄 <b>강의안 보기</b>를 누르면 강의안이 펼쳐져요.</p>
     <div id="lectureList"><div class="empty">특강 목록을 불러오는 중…</div></div>
     <a class="btn" href="#myroom" style="background:var(--brand);color:#fff">🔎 내 선택특강 호실 찾기</a>
   </section>
@@ -365,6 +378,22 @@ const HANDBOOK = {
     온순천: '청정관 208호', 조아라: '청정관 209호', 이용섭: '청정관 101호', 봉서윤: '청정관 106호',
     최윤설: '청정관 102호', 노제은: '청정관 103호', 윤채현: '청정관 104호', 김지수: '청정관 104호',
     문정혜: '청정관 105호', 김관식: '청정관 105호',
+  },
+  // 특강 강의안 (강사 이름: 자료들). lecture 폴더의 '파일이름-쪽.jpg'와 '파일이름.pdf'. size는 그림의 가로·세로.
+  lectureFiles: {
+    박주영: [
+      { title: '감사로 쓰고 기도로 잇다', file: 'thanks', pages: 1, size: [1240, 1752], pdf: true },
+      { title: '말씀으로 기도하기', file: 'pray', pages: 4, size: [1240, 1752], pdf: true },
+      { title: '감사 제목 쓰기', file: 'thanks-list', size: [1120, 1500] },
+      { title: '감사 카드', file: 'thanks-card', pages: 3, size: [1080, 1080] },
+    ],
+    김요한: [{ file: 'worship', pages: 8, size: [1240, 1753], pdf: true }],
+    허한영: [{ file: 'dating', pages: 2, size: [1240, 1754], pdf: true }],
+    온순천: [{ file: 'burnout', pages: 4, size: [1240, 1754], pdf: true }],
+    윤채현: [{ file: 'cute', pages: 3, size: [1240, 1753], pdf: true }],
+    조아라: [{ file: 'rumor', pages: 2, size: [1240, 1754], pdf: true }],
+    최윤설: [{ file: 'retreat', pages: 7, size: [1240, 1604], pdf: true }],
+    노제은: [{ file: 'dopamine', pages: 61, size: [1200, 675], pdf: true }],
   },
   bring: [
     '성경, 필기도구, 노트',
@@ -595,6 +624,32 @@ async function apiGet(params, tries = 4) {
   }
 }
 
+/* ---------- 특강 강의안 ---------- */
+const handPages = f => Array.from({ length: f.pages || 1 }, (_, i) => `lecture/${f.file}${f.pages ? '-' + (i + 1) : ''}.jpg`);
+function handout(speaker) {
+  const files = HANDBOOK.lectureFiles[speaker];
+  if (!files) return '';
+  const n = files.reduce((s, f) => s + (f.pages || 1), 0);
+  return `<details class="hand" data-speaker="${esc(speaker)}"><summary>📄 강의안 보기 <small>${n}쪽</small></summary><div class="pages"></div></details>`;
+}
+// 그림은 펼칠 때만 불러온다
+document.addEventListener('toggle', e => {
+  const el = e.target;
+  if (!el.matches?.('details.hand') || !el.open) return;
+  const box = el.querySelector('.pages');
+  if (box.innerHTML) return;
+  box.innerHTML = HANDBOOK.lectureFiles[el.dataset.speaker].map(f => (f.title ? `<h4>${esc(f.title)}</h4>` : '') +
+    (f.pdf ? `<a class="pdf" href="lecture/${f.file}.pdf" target="_blank" rel="noopener">PDF로 열기 (글씨 확대·저장)</a>` : '') +
+    handPages(f).map((src, i) => `<img src="${src}" width="${f.size[0]}" height="${f.size[1]}" loading="lazy" alt="${esc(f.title || '강의안')} ${i + 1}쪽">`).join('')
+  ).join('') + '<button type="button" class="shut">강의안 접기 ▴</button>';
+}, true);
+document.addEventListener('click', e => {
+  if (!e.target.matches?.('.hand .shut')) return;
+  const el = e.target.closest('details.hand');
+  el.open = false;
+  el.scrollIntoView({ block: 'center' });
+});
+
 // '12월 28일(월)' → 2026-12-28 (한국 시간 기준 오늘과 비교용)
 const dayKey = label => { const m = /(\d+)월\s*(\d+)일/.exec(label); return m ? `${m[1]}-${m[2]}` : ''; };
 function nowKST() {
@@ -660,7 +715,7 @@ async function load() {
         `<div class="lec"><span class="t">${esc(l.title)}</span><span class="s">${esc(l.speaker)}</span>` +
         (l.leaderOnly ? '<span class="tag">순장만</span>' : '') +
         (HANDBOOK.lectureRooms[l.speaker] ? `<div class="where">📍 ${esc(HANDBOOK.lectureRooms[l.speaker])}</div>` : '') +
-        (l.desc ? `<p>${esc(l.desc)}</p>` : '') + '</div>').join('') + '</div></details>').join('') : EMPTY;
+        (l.desc ? `<p>${esc(l.desc)}</p>` : '') + handout(l.speaker) + '</div>').join('') + '</div></details>').join('') : EMPTY;
 
     $('#contactBody').innerHTML = `<p style="margin:0">${esc(s.contact || '각 지구/캠퍼스 간사님께 문의해 주세요.')}</p>`;
     campuses = data.campuses || {};
@@ -679,12 +734,12 @@ const rf = $('#roomForm'), rSend = $('#rSend');
 const lectureWhen = days => days.split('·').map(d => HANDBOOK.lectureTimes[d] || d).join(' · ');
 rf.elements.phone4.addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
 const rMsg = t => { $('#rOut').innerHTML = `<div class="msg err">${esc(t)}</div>`; };
-const roomRow = (k, room, wait, d) => `<div class="row"><div class="k">${esc(k)}</div>` +
-  `<div class="room${room ? '' : ' wait'}">${esc(room || wait)}</div>${d ? `<div class="d">${esc(d)}</div>` : ''}</div>`;
+const roomRow = (k, room, wait, d, more = '') => `<div class="row"><div class="k">${esc(k)}</div>` +
+  `<div class="room${room ? '' : ' wait'}">${esc(room || wait)}</div>${d ? `<div class="d">${esc(d)}</div>` : ''}${more}</div>`;
 function renderRoom(x) {
   const lec = x.lectures.length
     ? x.lectures.map(l => roomRow(lectureWhen(l.days), l.room, '호실이 아직 정해지지 않았어요.',
-        `${l.title}${l.speaker ? ' · ' + l.speaker + ' 간사' : ''}`)).join('')
+        `${l.title}${l.speaker ? ' · ' + l.speaker + ' 간사' : ''}`, handout(l.speaker))).join('')
     : roomRow('', '', '신청한 선택특강이 없어요.');
   return `<div class="mine"><h3>🛏️ ${esc(x.name)}님의 숙소</h3>${roomRow('', x.lodging, '숙소는 아직 준비 중이에요.')}</div>` +
     `<div class="mine"><h3>📚 ${esc(x.name)}님의 선택특강 호실</h3>${lec}</div>`;
