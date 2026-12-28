@@ -205,6 +205,29 @@
   .facts b { color: var(--brand); }
   #facility .pdf { display: block; margin-top: 10px; text-align: center; text-decoration: none; font-weight: 700; font-size: 14px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); color: var(--ink); }
   #cardImg { display: block; width: 100%; height: auto; aspect-ratio: 1080 / 1527; background: #eef0fa; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  /* 헌신서약서 */
+  #vow .vart { display: block; width: 100%; height: auto; border-radius: 12px; }
+  #vow .vlead { margin: 16px 0 0; font-size: 17px; word-break: keep-all; }
+  #vow ol { list-style: none; margin: 14px 0 0; padding: 0; }
+  #vow ol li { padding: 13px 0; border-top: 1px solid var(--line); font-size: 18px; font-weight: 700; line-height: 1.55; word-break: keep-all; }
+  #vow ol b { color: var(--brand-2); font-weight: 900; }
+  #vow .agree { display: flex; gap: 12px; align-items: center; margin: 6px 0 18px; padding: 15px 16px; border-radius: 12px; background: var(--brand-soft); font-size: 17px; font-weight: 800; cursor: pointer; }
+  #vow .agree input { width: 24px; height: 24px; flex: none; margin: 0; accent-color: var(--brand); }
+  #vow input[type=text], #vow textarea { width: 100%; font: inherit; font-size: 17px; color: var(--ink); border: 1.5px solid #b9b6dc; border-radius: 12px; padding: 12px 14px; background: #fff; }
+  #vow textarea { height: 96px; min-height: 0; resize: none; }
+  #vow input:focus-visible, #vow textarea:focus-visible, #vow button:focus-visible, #vow .agree:focus-within { outline: 3px solid var(--peri); outline-offset: 2px; }
+  #vow .vcnt { text-align: right; font-size: 13px; color: var(--muted); }
+  #vow .vbtn { display: block; width: 100%; margin-top: 18px; border: 0; border-radius: 12px; padding: 15px; font: inherit; font-size: 18px; font-weight: 800; cursor: pointer; background: var(--brand); color: #fff; }
+  #vow .vbtn:disabled { opacity: .6; }
+  #vow .vbtn.sub { margin-top: 10px; background: var(--brand-soft); color: var(--brand); }
+  #vow .vmsg { margin: 8px 0; color: #a8321f; font-weight: 700; font-size: 15px; }
+  #vow .vmsg:empty { display: none; }
+  #vow .note { margin-top: 12px; word-break: keep-all; }
+  #vDone { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); scroll-margin-top: 70px; }
+  #vDone[hidden] { display: none; }
+  #vDone h3 { margin: 0 0 4px; font-size: 20px; font-weight: 900; }
+  #vDone p { margin: 0 0 14px; word-break: keep-all; }
+  #vOut { display: block; width: 100%; border-radius: 10px; border: 1px solid var(--line); -webkit-touch-callout: default; }
 </style>
 </head>
 <body>
@@ -228,6 +251,7 @@
     <a href="#schedule">일정</a>
     <a href="#qt">📖 큐티</a>
     <a href="#card">기도카드</a>
+    <a href="#vow">🕊️ 헌신서약서</a>
     <a href="#place">장소</a>
     <a href="#facility">🗺️ 시설안내</a>
     <a href="#lectures">선택특강</a>
@@ -310,6 +334,29 @@
     <p class="note" style="margin-top:-6px">2026 CCC 금식수련회 전북CCC 요일별 기도카드예요. 그림을 누르면 크게 볼 수 있어요.</p>
     <div class="cardtabs" role="tablist" id="cardTabs"></div>
     <a id="cardLink" href="#" target="_blank" rel="noopener"><img id="cardImg" alt="" width="1080" height="1527"></a>
+  </section>
+
+  <section class="card" id="vow">
+    <h2>🕊️ 헌신서약서 <span class="en">MY VOW</span></h2>
+    <img class="vart" src="vow/art.jpg" alt="" width="1322" height="470">
+    <p class="vlead" id="vLead"></p>
+    <ol id="vList"></ol>
+    <label class="agree"><input type="checkbox" id="vOk"><span>읽었으며, 동의합니다</span></label>
+    <label class="fl" for="vSay">나의 고백 <small>쓰고 싶은 사람만</small></label>
+    <textarea id="vSay" maxlength="80"></textarea>
+    <div class="vcnt" id="vCnt">0 / 80</div>
+    <label class="fl" for="vName">이름</label>
+    <input type="text" id="vName" maxlength="12" autocomplete="off">
+    <button type="button" class="vbtn" id="vMake">내 서약서 만들기</button>
+    <p class="vmsg" id="vMsg" role="alert"></p>
+    <p class="note">이름과 고백은 이 휴대폰에서만 쓰이고, 어디로도 보내지 않아요.</p>
+    <div id="vDone" hidden>
+      <h3>서약서가 완성됐어요</h3>
+      <p id="vHow"></p>
+      <img id="vOut" alt="">
+      <button type="button" class="vbtn" id="vSave">사진으로 저장하기</button>
+      <button type="button" class="vbtn sub" id="vAgain">다시 쓰기</button>
+    </div>
   </section>
 
   <section class="card" id="place">
@@ -881,6 +928,87 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   if (a && !a.classList.contains('on')) setChip(a);
 }), { rootMargin: '-45% 0px -50% 0px' });
 document.querySelectorAll('main section[id]').forEach(s => io.observe(s));
+</script>
+<script>
+/* 헌신서약서: 이름과 고백은 휴대폰 안에서만 쓰고 보내지 않음 */
+(() => {
+// 서약 문구: 여기만 고치면 화면과 저장되는 그림이 함께 바뀜
+const VOW = {
+  lead: '길이 없는 곳에 길을 만드시는 하나님을 믿으며,\n다음과 같이 헌신을 서약합니다.',
+  list: ['세상과 구별된 거룩한 하나님의 백성으로 살겠습니다.',
+         '예수 그리스도의 복음을 전하고 제자 삼는 평생 순장의 삶을 살겠습니다.',
+         '가는 선교사 또는 보내는 선교사로 저의 삶을 주님께 드리겠습니다.'],
+};
+const $ = id => document.getElementById(id);
+$('vLead').textContent = VOW.lead;
+VOW.list.forEach(t => { const li = document.createElement('li'), b = document.createElement('b'); b.textContent = '하나, '; li.append(b, t); $('vList').append(li); });
+$('vSay').oninput = () => $('vCnt').textContent = $('vSay').value.length + ' / 80';
+const kakao = /KAKAOTALK/i.test(navigator.userAgent), phone = /Android|iPhone|iPad/i.test(navigator.userAgent);
+$('vHow').textContent = kakao ? '그림을 길게 눌러 저장하세요. 안 되면 카카오톡 메뉴에서 「다른 브라우저로 열기」를 눌러 주세요.' : phone ? '아래 단추를 누르거나, 그림을 길게 눌러 저장하세요.' : '아래 단추를 누르면 저장돼요.';
+
+// 낱말 단위로 줄을 나누고, 한 줄보다 긴 낱말만 글자 단위로 자름
+function lines(c, text, max) {
+  const out = []; let cur = '';
+  for (let w of text.trim().split(/\s+/)) {
+    if (c.measureText(cur ? cur + ' ' + w : w).width <= max) { cur = cur ? cur + ' ' + w : w; continue; }
+    if (cur) { out.push(cur); cur = ''; }
+    for (const ch of w) { if (c.measureText(cur + ch).width > max) { out.push(cur); cur = ''; } cur += ch; }
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+async function draw(name, say) {
+  const F = (w, s) => `${w} ${s}px Pretendard, "Apple SD Gothic Neo", sans-serif`;
+  const all = VOW.lead + VOW.list.join('') + name + say + '헌신서약서나의고백하나년월일0123456789';
+  await Promise.race([Promise.all([500, 700, 900].map(w => document.fonts.load(F(w, 40), all)).concat(document.fonts.load('40px Anton', 'NO WAY? GOD’S'))).catch(() => {}), new Promise(r => setTimeout(r, 4000))]);
+  const art = document.querySelector('#vow .vart'); await art.decode();
+  const W = 1080, H = 1620, M = 96, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d'); c.textBaseline = 'alphabetic';
+  c.fillStyle = '#fbfaff'; c.fillRect(0, 0, W, H);
+  // 아래 그림: 위쪽을 종이색으로 자연스럽게 잇기
+  const ah = W * art.naturalHeight / art.naturalWidth, ay = H - ah; c.drawImage(art, 0, ay, W, ah);
+  const g = c.createLinearGradient(0, ay, 0, ay + 90); g.addColorStop(0, '#fbfaff'); g.addColorStop(1, 'rgba(251,250,255,0)'); c.fillStyle = g; c.fillRect(0, ay - 1, W, 92);
+  const T = (t, x, y, font, color, align = 'left') => { c.font = font; c.fillStyle = color; c.textAlign = align; c.fillText(t, x, y); };
+  T('NO WAY? GOD’S WAY!', M, 128, '38px Anton, sans-serif', '#5a49c4');
+  T('사 43:18–21', W - M, 128, F(700, 28), '#5f6386', 'right');
+  T('헌신서약서', M - 5, 236, F(900, 100), '#3a2b8c');
+  // 본문 높이를 먼저 재서 남는 자리를 고르게 나눔
+  c.font = F(500, 34); const L = VOW.lead.split('\n').flatMap(t => lines(c, t, W - 2 * M));
+  const fs = say ? 37 : 44, lh = say ? 52 : 63, ix = say ? 104 : 122;
+  c.font = F(700, fs); const items = VOW.list.map(t => lines(c, t, W - 2 * M - ix));
+  c.font = F(500, 33); const S = say ? lines(c, say, W - 2 * M - 72) : [];
+  const hL = L.length * 50, hI = items.reduce((a, i) => a + i.length * lh, 0), hS = S.length ? S.length * 46 + 92 : 0, top = 280, bottom = ay - 118;
+  const gaps = items.length + 1 + (S.length ? 1 : 0), gap = Math.min(say ? 52 : 76, (bottom - top - hL - hI - hS) / gaps);
+  let y = top; L.forEach(t => { y += 50; T(t, M, y - 12, F(500, 34), '#1f1d3d'); }); y += gap;
+  items.forEach(it => { c.fillStyle = '#dcdcf0'; c.fillRect(M, y - gap / 2, W - 2 * M, 2); it.forEach((t, i) => { y += lh; if (!i) T('하나,', M, y - 13, F(900, fs), '#5a49c4'); T(t, M + ix, y - 13, F(700, fs), '#1f1d3d'); }); y += gap; });
+  if (S.length) { c.fillStyle = '#eceafb'; c.beginPath(); c.roundRect ? c.roundRect(M, y - 6, W - 2 * M, hS, 18) : c.rect(M, y - 6, W - 2 * M, hS); c.fill(); T('나의 고백', M + 36, y + 42, F(900, 27), '#5a49c4'); S.forEach((t, i) => T(t, M + 36, y + 90 + i * 46, F(500, 33), '#1f1d3d')); }
+  const d = new Date(), by = ay - 22;
+  T(`${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`, M, by, F(700, 34), '#5f6386');
+  let ns = 62; c.font = F(900, ns); while (c.measureText(name).width > 440 && ns > 34) c.font = F(900, --ns);
+  T(name, W - M, by, F(900, ns), '#1f1d3d', 'right'); const nw = Math.max(300, c.measureText(name).width + 20);
+  T('이름', W - M - nw - 18, by, F(700, 30), '#5f6386', 'right'); c.fillStyle = '#3a2b8c'; c.fillRect(W - M - nw, by + 16, nw, 3);
+  return cv;
+}
+let blob;
+$('vMake').onclick = async () => {
+  const name = $('vName').value.trim(), say = $('vSay').value.trim(), stop = (t, el) => { $('vMsg').textContent = t; el.focus(); };
+  if (!$('vOk').checked) return stop('서약 내용을 읽고 「동의합니다」에 체크해 주세요.', $('vOk'));
+  if (!name) return stop('이름을 써 주세요.', $('vName'));
+  $('vMsg').textContent = ''; $('vMake').disabled = true;
+  try {
+    const cv = await draw(name, say); $('vOut').src = cv.toDataURL('image/jpeg', .93); $('vOut').alt = name + '의 헌신서약서';
+    blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .93));
+    $('vDone').hidden = false; $('vDone').scrollIntoView({ behavior: 'smooth' });
+  } catch (e) { $('vMsg').textContent = '서약서를 만들지 못했어요. 새로고침한 뒤 다시 해 주세요.'; }
+  $('vMake').disabled = false;
+};
+$('vSave').onclick = async () => {
+  const f = new File([blob], '헌신서약서.jpg', { type: 'image/jpeg' });
+  if (phone && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '헌신서약서.jpg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+};
+$('vAgain').onclick = () => { $('vDone').hidden = true; $('vName').focus(); };
+})();
 </script>
 </body>
 </html>
