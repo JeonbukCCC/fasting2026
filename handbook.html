@@ -243,6 +243,11 @@
   #vow .vmsg { margin: 8px 0; color: #a8321f; font-weight: 700; font-size: 15px; }
   #vow .vmsg:empty { display: none; }
   #vow .note { margin-top: 12px; word-break: keep-all; }
+  #vow .sigbar { display: flex; justify-content: space-between; align-items: center; }
+  #vow .sigbar button, #vow .sigalt { border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: var(--brand-2); padding: 8px 4px; cursor: pointer; }
+  #vow .sigalt { text-decoration: underline; text-underline-offset: 3px; }
+  #vPad { display: block; width: 100%; height: 170px; border: 1.5px solid #b9b6dc; border-radius: 12px; background: #fff; touch-action: none; cursor: crosshair; -webkit-user-select: none; user-select: none; }
+  #vow [hidden] { display: none; }
   #vDone { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); scroll-margin-top: 70px; }
   #vDone[hidden] { display: none; }
   #vDone h3 { margin: 0 0 4px; font-size: 20px; font-weight: 900; }
@@ -391,11 +396,13 @@
     <label class="fl" for="vSay">나의 고백 <small>쓰고 싶은 사람만</small></label>
     <textarea id="vSay" maxlength="80"></textarea>
     <div class="vcnt" id="vCnt">0 / 80</div>
-    <label class="fl" for="vName">이름</label>
-    <input type="text" id="vName" maxlength="12" autocomplete="off">
+    <div class="sigbar"><span class="fl" id="vSigL">서명 <small>손가락으로 이름을 써 주세요</small></span><button type="button" id="vClear">지우기</button></div>
+    <canvas id="vPad" role="img" aria-labelledby="vSigL"></canvas>
+    <input type="text" id="vName" maxlength="12" autocomplete="off" aria-label="이름" placeholder="이름" hidden>
+    <button type="button" class="sigalt" id="vAlt">글자로 입력할게요</button>
     <button type="button" class="vbtn" id="vMake">내 서약서 만들기</button>
     <p class="vmsg" id="vMsg" role="alert"></p>
-    <p class="note">이름과 고백은 이 휴대폰에서만 쓰이고, 어디로도 보내지 않아요.</p>
+    <p class="note">서명과 고백은 이 휴대폰에서만 쓰이고, 어디로도 보내지 않아요.</p>
     <div id="vDone" hidden>
       <h3>서약서가 완성됐어요</h3>
       <p id="vHow"></p>
@@ -1048,7 +1055,7 @@ const io = new IntersectionObserver(es => es.forEach(e => {
 document.querySelectorAll('main section[id]').forEach(s => io.observe(s));
 </script>
 <script>
-/* 헌신서약서: 이름과 고백은 휴대폰 안에서만 쓰고 보내지 않음 */
+/* 헌신서약서: 서명과 고백은 휴대폰 안에서만 쓰고 보내지 않음 */
 (() => {
 // 서약 문구: 여기만 고치면 화면과 저장되는 그림이 함께 바뀜
 const VOW = {
@@ -1060,6 +1067,36 @@ const VOW = {
 const $ = id => document.getElementById(id);
 $('vLead').textContent = VOW.lead;
 VOW.list.forEach(t => { const li = document.createElement('li'), b = document.createElement('b'); b.textContent = '하나, '; li.append(b, t); $('vList').append(li); });
+// 손글씨 서명: 획을 점으로 기억해 두고 화면과 저장 그림에 같은 모양으로 그림
+const pad = $('vPad'), strokes = []; let pen = null, typed = false;
+function ink(c, k, w) {
+  c.strokeStyle = c.fillStyle = '#1f1d3d'; c.lineWidth = w; c.lineCap = c.lineJoin = 'round';
+  for (const s of strokes) {
+    c.beginPath();
+    if (s.length < 3) { c.arc(s[0][0] * k, s[0][1] * k, w / 2, 0, 7); c.fill(); if (s.length < 2) continue; c.beginPath(); }
+    c.moveTo(s[0][0] * k, s[0][1] * k);
+    for (let i = 1; i < s.length - 1; i++) c.quadraticCurveTo(s[i][0] * k, s[i][1] * k, (s[i][0] + s[i + 1][0]) / 2 * k, (s[i][1] + s[i + 1][1]) / 2 * k);
+    const z = s[s.length - 1]; c.lineTo(z[0] * k, z[1] * k); c.stroke();
+  }
+}
+function paint() {
+  const k = window.devicePixelRatio || 1, w = Math.round(pad.clientWidth * k), h = Math.round(pad.clientHeight * k);
+  if (pad.width !== w || pad.height !== h) { pad.width = w; pad.height = h; }
+  const c = pad.getContext('2d'); c.clearRect(0, 0, w, h);
+  c.fillStyle = '#dcdcf0'; c.fillRect(16 * k, h - 34 * k, w - 32 * k, k); ink(c, k, 3.5 * k);
+}
+const at = e => { const r = pad.getBoundingClientRect(); return [e.clientX - r.left - pad.clientLeft, e.clientY - r.top - pad.clientTop]; };
+pad.addEventListener('pointerdown', e => { if (pen !== null || e.button > 0) return; e.preventDefault(); pen = e.pointerId; try { pad.setPointerCapture(pen); } catch (x) {} strokes.push([at(e)]); paint(); });
+pad.addEventListener('pointermove', e => { if (e.pointerId !== pen) return; const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : []; (ev.length ? ev : [e]).forEach(v => strokes[strokes.length - 1].push(at(v))); paint(); });
+['pointerup', 'pointercancel'].forEach(t => pad.addEventListener(t, e => { if (e.pointerId === pen) pen = null; }));
+$('vClear').onclick = () => { strokes.length = 0; pen = null; paint(); };
+$('vAlt').onclick = () => {
+  typed = !typed; pad.hidden = $('vClear').hidden = typed; $('vName').hidden = !typed;
+  $('vSigL').querySelector('small').textContent = typed ? '이름을 입력해 주세요' : '손가락으로 이름을 써 주세요';
+  $('vAlt').textContent = typed ? '손가락으로 쓸게요' : '글자로 입력할게요';
+  if (typed) $('vName').focus(); else paint();
+};
+addEventListener('resize', () => { if (!typed) paint(); }); paint();
 $('vSay').oninput = () => $('vCnt').textContent = $('vSay').value.length + ' / 80';
 const kakao = /KAKAOTALK/i.test(navigator.userAgent), phone = /Android|iPhone|iPad/i.test(navigator.userAgent);
 $('vHow').textContent = kakao ? '그림을 길게 눌러 저장하세요. 안 되면 카카오톡 메뉴에서 「다른 브라우저로 열기」를 눌러 주세요.' : phone ? '아래 단추를 누르거나, 그림을 길게 눌러 저장하세요.' : '아래 단추를 누르면 저장돼요.';
@@ -1095,13 +1132,20 @@ async function draw(name, say) {
   const fs = say ? 37 : 44, lh = say ? 52 : 63, ix = say ? 104 : 122;
   c.font = F(700, fs); const items = VOW.list.map(t => lines(c, t, W - 2 * M - ix));
   c.font = F(500, 33); const S = say ? lines(c, say, W - 2 * M - 72) : [];
-  const hL = L.length * 50, hI = items.reduce((a, i) => a + i.length * lh, 0), hS = S.length ? S.length * 46 + 92 : 0, top = 280, bottom = ay - 118;
+  const hL = L.length * 50, hI = items.reduce((a, i) => a + i.length * lh, 0), hS = S.length ? S.length * 46 + 92 : 0, top = 280, bottom = ay - (name ? 118 : 158);
   const gaps = items.length + 1 + (S.length ? 1 : 0), gap = Math.min(say ? 52 : 76, (bottom - top - hL - hI - hS) / gaps);
   let y = top; L.forEach(t => { y += 50; T(t, M, y - 12, F(500, 34), '#1f1d3d'); }); y += gap;
   items.forEach(it => { c.fillStyle = '#dcdcf0'; c.fillRect(M, y - gap / 2, W - 2 * M, 2); it.forEach((t, i) => { y += lh; if (!i) T('하나,', M, y - 13, F(900, fs), '#5a49c4'); T(t, M + ix, y - 13, F(700, fs), '#1f1d3d'); }); y += gap; });
   if (S.length) { c.fillStyle = '#eceafb'; c.beginPath(); c.roundRect ? c.roundRect(M, y - 6, W - 2 * M, hS, 18) : c.rect(M, y - 6, W - 2 * M, hS); c.fill(); T('나의 고백', M + 36, y + 42, F(900, 27), '#5a49c4'); S.forEach((t, i) => T(t, M + 36, y + 90 + i * 46, F(500, 33), '#1f1d3d')); }
   const d = new Date(), by = ay - 22;
   T(`${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`, M, by, F(700, 34), '#5f6386');
+  if (!name) { // 손글씨 서명을 이름 자리에 맞춰 넣기
+    const p = strokes.flat(), xs = p.map(a => a[0]), ys = p.map(a => a[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), sw = Math.max(...xs) - x0, sh = Math.max(...ys) - y0;
+    const k = Math.min(400 / Math.max(sw, 1), 124 / Math.max(sh, 1), 2.6), bw = Math.max(300, sw * k + 40);
+    c.save(); c.translate(W - M - bw / 2 - (x0 + sw / 2) * k, by + 4 - (y0 + sh) * k); ink(c, k, Math.max(4, Math.min(7, 3.5 * k))); c.restore();
+    T('서명', W - M - bw - 18, by, F(700, 30), '#5f6386', 'right'); c.fillStyle = '#3a2b8c'; c.fillRect(W - M - bw, by + 16, bw, 3);
+    return cv;
+  }
   let ns = 62; c.font = F(900, ns); while (c.measureText(name).width > 440 && ns > 34) c.font = F(900, --ns);
   T(name, W - M, by, F(900, ns), '#1f1d3d', 'right'); const nw = Math.max(300, c.measureText(name).width + 20);
   T('이름', W - M - nw - 18, by, F(700, 30), '#5f6386', 'right'); c.fillStyle = '#3a2b8c'; c.fillRect(W - M - nw, by + 16, nw, 3);
@@ -1109,12 +1153,13 @@ async function draw(name, say) {
 }
 let blob;
 $('vMake').onclick = async () => {
-  const name = $('vName').value.trim(), say = $('vSay').value.trim(), stop = (t, el) => { $('vMsg').textContent = t; el.focus(); };
+  const name = typed ? $('vName').value.trim() : '', say = $('vSay').value.trim(), stop = (t, el) => { $('vMsg').textContent = t; el.focus(); };
   if (!$('vOk').checked) return stop('서약 내용을 읽고 「동의합니다」에 체크해 주세요.', $('vOk'));
-  if (!name) return stop('이름을 써 주세요.', $('vName'));
+  if (typed && !name) return stop('이름을 써 주세요.', $('vName'));
+  if (!typed && strokes.reduce((a, s) => a + s.length, 0) < 5) return stop('서명 칸에 손가락으로 이름을 써 주세요.', $('vClear'));
   $('vMsg').textContent = ''; $('vMake').disabled = true;
   try {
-    const cv = await draw(name, say); $('vOut').src = cv.toDataURL('image/jpeg', .93); $('vOut').alt = name + '의 헌신서약서';
+    const cv = await draw(name, say); $('vOut').src = cv.toDataURL('image/jpeg', .93); $('vOut').alt = name ? name + '의 헌신서약서' : '내 헌신서약서';
     blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .93));
     $('vDone').hidden = false; $('vDone').scrollIntoView({ behavior: 'smooth' });
   } catch (e) { $('vMsg').textContent = '서약서를 만들지 못했어요. 새로고침한 뒤 다시 해 주세요.'; }
@@ -1125,7 +1170,7 @@ $('vSave').onclick = async () => {
   if (phone && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '헌신서약서.jpg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 };
-$('vAgain').onclick = () => { $('vDone').hidden = true; $('vName').focus(); };
+$('vAgain').onclick = () => { $('vDone').hidden = true; if (typed) $('vName').focus(); else { $('vClear').click(); pad.scrollIntoView({ block: 'center', behavior: 'smooth' }); } };
 })();
 </script>
 </body>
