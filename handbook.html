@@ -205,6 +205,26 @@
   .facts b { color: var(--brand); }
   #facility .pdf { display: block; margin-top: 10px; text-align: center; text-decoration: none; font-weight: 700; font-size: 14px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); color: var(--ink); }
   #cardImg { display: block; width: 100%; height: auto; aspect-ratio: 1080 / 1527; background: #eef0fa; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  /* 설문 */
+  #survey fieldset { border: 0; padding: 0; margin: 0 0 20px; min-width: 0; }
+  #survey legend { padding: 0; margin-bottom: 8px; font-size: 16px; font-weight: 800; word-break: keep-all; }
+  #survey legend small, #survey .fl small { font-size: 13px; font-weight: 400; color: var(--muted); }
+  #survey .fl { font-size: 16px; font-weight: 800; }
+  #survey .pick { margin-bottom: 0; }
+  #survey .pick.c2 { grid-template-columns: 1fr 1fr; }
+  #survey .pick.c2 label { font-size: 15px; word-break: keep-all; }
+  #survey .ends { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+  #survey .rate { padding: 10px 0; border-top: 1px solid var(--line); }
+  #survey .rate > span { display: block; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  #survey .pts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  #survey .pts label { position: relative; display: grid; place-items: center; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; font-weight: 700; cursor: pointer; }
+  #survey .pts input { position: absolute; opacity: 0; pointer-events: none; }
+  #survey .pts label:has(input:checked) { background: var(--brand); border-color: var(--brand); color: #fff; }
+  #survey .pts label:has(input:focus-visible) { outline: 2px solid var(--brand-2); outline-offset: 1px; }
+  #survey textarea { display: block; width: 100%; min-height: 96px; resize: vertical; font: inherit; font-size: 16px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); margin-bottom: 18px; }
+  #survey textarea:focus { outline: 2px solid var(--brand-2); outline-offset: 1px; }
+  #surveyForm { margin-top: 18px; }
+  #survey [hidden] { display: none; }
   /* 헌신서약서 */
   #vow .vart { display: block; width: 100%; height: auto; border-radius: 12px; }
   #vow .vlead { margin: 16px 0 0; font-size: 17px; word-break: keep-all; }
@@ -246,6 +266,7 @@
   <div class="wrap">
     <button type="button" class="all" id="tocAll" aria-expanded="false" aria-label="전체 메뉴 펼치기">☰ 전체</button>
     <a href="#ads">📢 광고</a>
+    <a href="#survey">📝 설문</a>
     <a href="#myroom">🔎 숙소·특강 호실 찾기</a>
     <a href="#prayer">🙏 중보기도함</a>
     <a href="#schedule">일정</a>
@@ -267,6 +288,31 @@
     <p id="adsLead">수련회 중 바뀌는 소식과 광고는 여기에서 바로 확인하세요.</p>
     <div id="adsFeed" hidden></div>
     <a class="btn" id="adsBtn" href="#" target="_blank" rel="noopener">광고 보러 가기</a>
+  </section>
+
+  <section class="card" id="survey">
+    <h2>📝 수련회 설문 <span class="en">SURVEY</span></h2>
+    <p id="sLead" style="margin:-4px 0 14px; word-break:keep-all">수련회는 어떠셨나요? 남겨 주신 이야기로 다음 수련회를 준비합니다. 3분이면 충분하고, 이름은 받지 않아요.</p>
+    <button class="send" type="button" id="sOpen" aria-expanded="false" aria-controls="surveyForm">설문 시작하기</button>
+    <form id="surveyForm" novalidate hidden>
+      <fieldset><legend>지구</legend><div class="pick" data-pick="district"></div></fieldset>
+      <fieldset><legend>참석 형태</legend><div class="pick c2" data-pick="attend"></div></fieldset>
+      <fieldset><legend>금식수련회 참석이 몇 번째인가요? <small>선택</small></legend><div class="pick c2" data-pick="first"></div></fieldset>
+      <fieldset><legend>이번 수련회는 전체적으로 어땠나요?</legend><div class="ends"><span>1 아쉬웠어요</span><span>5 아주 좋았어요</span></div><div class="pts" data-pts="overall"></div></fieldset>
+      <fieldset><legend>순서별로 얼마나 유익했나요? <small>참여하지 않은 순서는 비워 두세요</small></legend><div class="ends"><span>1 아쉬웠어요</span><span>5 아주 좋았어요</span></div><div id="sPrograms"></div></fieldset>
+      <fieldset><legend>가장 은혜로웠던 순서를 하나만 고른다면? <small>선택</small></legend><div class="pick c2" data-pick="best"></div></fieldset>
+      <fieldset><legend>생활과 진행은 어땠나요? <small>선택</small></legend><div class="ends"><span>1 불편했어요</span><span>5 아주 좋았어요</span></div><div id="sOps"></div></fieldset>
+      <label class="fl" for="sGrace">하나님께서 주신 은혜나 기억에 남는 말씀 <small>선택</small></label>
+      <textarea id="sGrace" name="grace" maxlength="1000"></textarea>
+      <label class="fl" for="sImprove">아쉬웠던 점, 다음에 바꾸면 좋을 점 <small>선택</small></label>
+      <textarea id="sImprove" name="improve" maxlength="1000"></textarea>
+      <label class="fl" for="sNext">다음 수련회에서 듣고 싶은 특강이나 주제 <small>선택</small></label>
+      <textarea id="sNext" name="next" maxlength="1000"></textarea>
+      <p class="note">응답은 전북 CCC 간사님들만 봅니다. 글에는 이름이나 연락처를 적지 말아 주세요.</p>
+      <div class="hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+      <button class="send" type="submit" id="sSend">설문 보내기</button>
+    </form>
+    <div id="sMsg" role="status"></div>
   </section>
 
   <section class="card" id="myroom">
@@ -415,6 +461,9 @@ const ADS_API = 'https://script.google.com/macros/s/AKfycbzKhe6l_COqdQpTXMjEImaR
 
 // 중보기도함 Apps Script 웹 앱 주소 (…/exec). 비워 두면 보내기 버튼이 '준비 중'으로 보입니다.
 const PRAYER_URL = 'https://script.google.com/macros/s/AKfycbyz8OcbPAJeCqDgepA6KcJ3Y3GRYu2vj2uA86Dj2WkA8TzFomCYts7KzMqCG-Fam7TX/exec';
+
+// 설문 Apps Script 웹 앱 주소 (…/exec). 비워 두면 설문 단추가 '준비 중'으로 보입니다.
+const SURVEY_URL = 'https://script.google.com/macros/s/AKfycbxay9VJK2jMUt5CFqCDVvQ02ThY_rSwh5CPCR_HvVx59JDrD1LpOgjUYMpyVQntX1o/exec';
 
 const HANDBOOK = {
   // 선택특강 시간: 날마다 다름
@@ -821,6 +870,75 @@ rf.addEventListener('submit', async e => {
       '<p class="note">201–209호는 인성관과 청정관에 모두 있어요. 건물 이름을 꼭 확인하고, 위치는 <a href="#facility">시설안내</a>에서 보세요.</p>';
   } catch (err) { rMsg(err.message); }
   finally { rSend.disabled = false; rSend.textContent = '내 호실 찾기'; }
+});
+
+/* ---------- 설문 ---------- */
+// 보기 글자를 바꾸면 Apps Script(설문.gs)의 목록과 시트 머리글도 함께 바꿀 것
+const SURVEY = {
+  district: ['전주', '군산', '익산'],
+  attend: ['전체 참석', '부분 참석'],
+  first: ['처음', '2번 이상'],
+  programs: ['전체특강', '선택특강', '저녁집회', '기도합주회', '개인기도·짝기도', '순별 나눔·지구별 리트릿', 'QT', '셀레브레이션'],
+  ops: ['숙소·시설', '섭식', '일정과 쉬는 시간', '안내와 광고', '핸드북 홈페이지'],
+};
+SURVEY.best = SURVEY.programs;
+const sf = $('#surveyForm'), sOpen = $('#sOpen'), sSend = $('#sSend');
+const sPts = name => [1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="${name}" value="${n}" aria-label="${n}점">${n}</label>`).join('');
+sf.querySelectorAll('[data-pick]').forEach(el => {
+  el.innerHTML = SURVEY[el.dataset.pick].map(v => `<label><input type="radio" name="${el.dataset.pick}" value="${esc(v)}">${esc(v)}</label>`).join('');
+});
+sf.querySelectorAll('[data-pts]').forEach(el => { el.innerHTML = sPts(el.dataset.pts); });
+const sRates = (key, arr) => arr.map((t, i) => `<div class="rate" role="radiogroup" aria-label="${esc(t)}"><span>${esc(t)}</span><div class="pts">${sPts(key + i)}</div></div>`).join('');
+$('#sPrograms').innerHTML = sRates('p', SURVEY.programs);
+$('#sOps').innerHTML = sRates('o', SURVEY.ops);
+// 선택 항목은 다시 누르면 취소된다
+sf.addEventListener('click', e => {
+  const r = e.target;
+  if (r.type !== 'radio') return;
+  const was = r.dataset.on === '1';
+  sf.querySelectorAll('input[type=radio]').forEach(x => { if (x.name === r.name) x.dataset.on = ''; });
+  if (was) r.checked = false; else r.dataset.on = '1';
+});
+const sVal = n => (sf.querySelector(`input[name="${n}"]:checked`) || {}).value || '';
+const sMsg = (cls, t) => { $('#sMsg').innerHTML = `<div class="msg ${cls}">${esc(t)}</div>`; };
+const sRid = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+function sFinish() {
+  sf.hidden = true; sOpen.hidden = true; $('#sLead').hidden = true;
+  sMsg('ok', '설문을 보내 주셔서 고맙습니다. 다음 수련회를 준비하는 데 소중히 쓰겠습니다. 🙏');
+}
+if (!SURVEY_URL) { sOpen.disabled = true; sOpen.textContent = '설문 준비 중'; }
+try { if (SURVEY_URL && localStorage.getItem('survey2026') === '1') sFinish(); } catch (e) {}
+sOpen.addEventListener('click', () => { sf.hidden = false; sOpen.hidden = true; sOpen.setAttribute('aria-expanded', 'true'); });
+
+sf.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!SURVEY_URL) return;
+  const pack = (key, arr) => Object.fromEntries(arr.map((t, i) => [t, sVal(key + i)]).filter(x => x[1]));
+  const T = sf.elements;
+  const body = {
+    rid: sRid, district: sVal('district'), attend: sVal('attend'), first: sVal('first'), overall: sVal('overall'), best: sVal('best'),
+    programs: pack('p', SURVEY.programs), ops: pack('o', SURVEY.ops),
+    grace: T.grace.value.trim(), improve: T.improve.value.trim(), next: T.next.value.trim(), website: T.website.value,
+  };
+  if (!body.district) return sMsg('err', '지구를 선택해 주세요.');
+  if (!body.attend) return sMsg('err', '참석 형태를 선택해 주세요.');
+  if (!body.overall) return sMsg('err', '전체 만족도를 선택해 주세요.');
+
+  sSend.disabled = true; sSend.textContent = '보내는 중…'; $('#sMsg').innerHTML = '';
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 30000);
+  try {
+    const res = await fetch(SURVEY_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: ctrl.signal });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || '');
+    try { localStorage.setItem('survey2026', '1'); } catch (e) {}
+    sFinish();
+    $('#survey').scrollIntoView();
+  } catch (err) {
+    sMsg('err', /[가-힣]/.test(err.message) ? err.message : '보내지 못했어요. 적은 내용은 그대로 있으니 잠시 후 다시 눌러 주세요.');
+  } finally {
+    clearTimeout(t); sSend.disabled = false; sSend.textContent = '설문 보내기';
+  }
 });
 
 /* ---------- 중보기도함 ---------- */
