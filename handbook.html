@@ -272,12 +272,12 @@
     <button type="button" class="all" id="tocAll" aria-expanded="false" aria-label="전체 메뉴 펼치기">☰ 전체</button>
     <a href="#ads">📢 광고</a>
     <a href="#survey">📝 설문</a>
+    <a href="#vow">🕊️ 헌신서약서</a>
     <a href="#myroom">🔎 숙소·특강 호실 찾기</a>
     <a href="#prayer">🙏 중보기도함</a>
     <a href="#schedule">일정</a>
     <a href="#qt">📖 큐티</a>
     <a href="#card">기도카드</a>
-    <a href="#vow">🕊️ 헌신서약서</a>
     <a href="#place">장소</a>
     <a href="#facility">🗺️ 시설안내</a>
     <a href="#lectures">선택특강</a>
@@ -318,6 +318,31 @@
       <button class="send" type="submit" id="sSend">설문 보내기</button>
     </form>
     <div id="sMsg" role="status"></div>
+  </section>
+
+  <section class="card" id="vow">
+    <h2>🕊️ 헌신서약서 <span class="en">MY VOW</span></h2>
+    <img class="vart" src="vow/art.jpg" alt="" width="1322" height="470">
+    <p class="vlead" id="vLead"></p>
+    <ol id="vList"></ol>
+    <label class="agree"><input type="checkbox" id="vOk"><span>읽었으며, 동의합니다</span></label>
+    <label class="fl" for="vSay">나의 고백 <small>쓰고 싶은 사람만</small></label>
+    <textarea id="vSay" maxlength="80"></textarea>
+    <div class="vcnt" id="vCnt">0 / 80</div>
+    <div class="sigbar"><span class="fl" id="vSigL">서명 <small>손가락으로 이름을 써 주세요</small></span><button type="button" id="vClear">지우기</button></div>
+    <canvas id="vPad" role="img" aria-labelledby="vSigL"></canvas>
+    <input type="text" id="vName" maxlength="12" autocomplete="off" aria-label="이름" placeholder="이름" hidden>
+    <button type="button" class="sigalt" id="vAlt">글자로 입력할게요</button>
+    <button type="button" class="vbtn" id="vMake">내 서약서 만들기</button>
+    <p class="vmsg" id="vMsg" role="alert"></p>
+    <p class="note">서명과 고백은 이 휴대폰에서만 쓰이고, 어디로도 보내지 않아요.</p>
+    <div id="vDone" hidden>
+      <h3>서약서가 완성됐어요</h3>
+      <p id="vHow"></p>
+      <img id="vOut" alt="">
+      <button type="button" class="vbtn" id="vSave">사진으로 저장하기</button>
+      <button type="button" class="vbtn sub" id="vAgain">다시 쓰기</button>
+    </div>
   </section>
 
   <section class="card" id="myroom">
@@ -385,31 +410,6 @@
     <p class="note" style="margin-top:-6px">2026 CCC 금식수련회 전북CCC 요일별 기도카드예요. 그림을 누르면 크게 볼 수 있어요.</p>
     <div class="cardtabs" role="tablist" id="cardTabs"></div>
     <a id="cardLink" href="#" target="_blank" rel="noopener"><img id="cardImg" alt="" width="1080" height="1527"></a>
-  </section>
-
-  <section class="card" id="vow">
-    <h2>🕊️ 헌신서약서 <span class="en">MY VOW</span></h2>
-    <img class="vart" src="vow/art.jpg" alt="" width="1322" height="470">
-    <p class="vlead" id="vLead"></p>
-    <ol id="vList"></ol>
-    <label class="agree"><input type="checkbox" id="vOk"><span>읽었으며, 동의합니다</span></label>
-    <label class="fl" for="vSay">나의 고백 <small>쓰고 싶은 사람만</small></label>
-    <textarea id="vSay" maxlength="80"></textarea>
-    <div class="vcnt" id="vCnt">0 / 80</div>
-    <div class="sigbar"><span class="fl" id="vSigL">서명 <small>손가락으로 이름을 써 주세요</small></span><button type="button" id="vClear">지우기</button></div>
-    <canvas id="vPad" role="img" aria-labelledby="vSigL"></canvas>
-    <input type="text" id="vName" maxlength="12" autocomplete="off" aria-label="이름" placeholder="이름" hidden>
-    <button type="button" class="sigalt" id="vAlt">글자로 입력할게요</button>
-    <button type="button" class="vbtn" id="vMake">내 서약서 만들기</button>
-    <p class="vmsg" id="vMsg" role="alert"></p>
-    <p class="note">서명과 고백은 이 휴대폰에서만 쓰이고, 어디로도 보내지 않아요.</p>
-    <div id="vDone" hidden>
-      <h3>서약서가 완성됐어요</h3>
-      <p id="vHow"></p>
-      <img id="vOut" alt="">
-      <button type="button" class="vbtn" id="vSave">사진으로 저장하기</button>
-      <button type="button" class="vbtn sub" id="vAgain">다시 쓰기</button>
-    </div>
   </section>
 
   <section class="card" id="place">
